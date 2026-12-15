@@ -1,0 +1,492 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useStore } from "zustand";
+import {
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  Download,
+  Eye,
+  ImagePlus,
+  Layers,
+  Maximize,
+  Move,
+  Palette,
+  Pencil,
+  Redo2,
+  Save,
+  Undo2,
+  X,
+} from "lucide-react";
+import { Brand } from "@/components/brand";
+import { templates } from "@/data/templates";
+import type { CardDraft, CardTemplate } from "@/lib/templates/schema";
+import { createEditorStore, type EditorStore } from "@/lib/editor/store";
+import { loadDraft, saveDraft } from "@/lib/editor/drafts";
+import type { CardEngine, CanvasIssue } from "@/lib/editor/engine";
+import { CardCanvas } from "./card-canvas";
+import {
+  EditorControls,
+  TextStyleControls,
+  type ControlTab,
+} from "./editor-controls";
+
+export function Editor({ template }: { template: CardTemplate }) {
+  const [session, setSession] = useState<{
+    store: EditorStore;
+    warning: string;
+  }>();
+  useEffect(() => {
+    let cancelled = false;
+    async function restore() {
+      let initial: CardDraft | undefined;
+      let warning = "";
+      try {
+        initial = await loadDraft(template);
+      } catch (cause) {
+        warning =
+          cause instanceof Error
+            ? cause.message
+            : "Your draft could not be restored. A fresh card has been opened.";
+      }
+      if (!cancelled)
+        setSession({ store: createEditorStore(template, initial), warning });
+    }
+    void restore();
+    return () => {
+      cancelled = true;
+    };
+  }, [template]);
+  if (!session)
+    return (
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="page-loading"
+        role="status"
+      >
+        <span className="spinner" />
+        Opening your workspace…
+      </main>
+    );
+  return (
+    <EditorSession
+      template={template}
+      store={session.store}
+      initialWarning={session.warning}
+    />
+  );
+}
+
+function EditorSession({
+  template,
+  store,
+  initialWarning,
+}: {
+  template: CardTemplate;
+  store: EditorStore;
+  initialWarning: string;
+}) {
+  const [tab, setTab] = useState<ControlTab>("content");
+  const [issues, setIssues] = useState<CanvasIssue[]>([]);
+  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState("Draft on this device");
+  const [warning, setWarning] = useState(initialWarning);
+  const [exporting, setExporting] = useState(false);
+  const [format, setFormat] = useState<"png" | "jpeg">("png");
+  const [download, setDownload] = useState<{ url: string; filename: string }>();
+  const [preview, setPreview] = useState("");
+  const engine = useRef<CardEngine | null>(null);
+  const exportDialog = useRef<HTMLDialogElement>(null);
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  const saveQueue = useRef(Promise.resolve());
+  const urls = useRef<{ preview?: string; download?: string }>({});
+  const past = useStore(store, (state) => state.past.length);
+  const future = useStore(store, (state) => state.future.length);
+  const onReady = useCallback((value: CardEngine | null) => {
+    engine.current = value;
+    setReady(Boolean(value));
+  }, []);
+  const onIssues = useCallback((value: CanvasIssue[]) => setIssues(value), []);
+
+  const persist = useCallback((draft: CardDraft) => {
+    setStatus("Saving on this device…");
+    saveQueue.current = saveQueue.current
+      .catch(() => undefined)
+      .then(() => saveDraft(draft))
+      .then(() => setStatus("Saved on this device"))
+      .catch((cause: unknown) => {
+        setStatus("Draft not saved");
+        setWarning(
+          cause instanceof Error
+            ? cause.message
+            : "Your draft could not be saved. Download your card before leaving.",
+        );
+      });
+    return saveQueue.current;
+  }, []);
+
+  useEffect(
+    () =>
+      store.subscribe((state, previous) => {
+        if (state.draft !== previous.draft) void persist(state.draft);
+      }),
+    [store, persist],
+  );
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z")
+        return;
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      )
+        return;
+      event.preventDefault();
+      if (event.shiftKey) store.getState().redo();
+      else store.getState().undo();
+    };
+    window.addEventListener("keydown", handler);
+    const objectUrls = urls.current;
+    return () => {
+      window.removeEventListener("keydown", handler);
+      Object.values(objectUrls).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+    };
+  }, [store]);
+
+  async function exportCard(isPreview = false) {
+    if (!engine.current) return;
+    setExporting(true);
+    try {
+      const blob = await engine.current.export(isPreview ? "png" : format);
+      const url = URL.createObjectURL(blob);
+      const kind = isPreview ? "preview" : "download";
+      const previousUrl = urls.current[kind];
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+      urls.current[kind] = url;
+      if (isPreview) {
+        setPreview(url);
+        previewDialog.current?.showModal();
+      } else {
+        const filename = `greetkit-${template.id}-1080x1080.${format === "jpeg" ? "jpg" : "png"}`;
+        setDownload({ url, filename });
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+    } catch (cause) {
+      setWarning(
+        cause instanceof Error
+          ? cause.message
+          : "The image could not be exported. Try again.",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <div className="editor-app">
+      <header className="editor-header">
+        <Brand />
+        <span className="editor-divider" />
+        <div className="editor-title">
+          <span>Card editor</span>
+          <h1>{template.name}</h1>
+        </div>
+        <span className="save-status" role="status">
+          <Check size={14} />
+          {status}
+        </span>
+        <div className="editor-actions">
+          <button
+            className="button save-button"
+            onClick={() => void persist(store.getState().draft)}
+          >
+            <Save size={17} />
+            <span>Save draft</span>
+          </button>
+          <button
+            className="button"
+            disabled={!ready || exporting || issues.length > 0}
+            onClick={() => void exportCard(true)}
+          >
+            <Eye size={17} />
+            <span>Preview</span>
+          </button>
+          <button
+            className="button primary"
+            disabled={!ready || exporting}
+            onClick={() => exportDialog.current?.showModal()}
+          >
+            <Download size={17} />
+            <span>Export</span>
+            <ChevronDown size={15} />
+          </button>
+        </div>
+      </header>
+      {warning && (
+        <div className="warning-banner" role="alert">
+          <span>{warning}</span>
+          <button
+            className="icon-button"
+            aria-label="Dismiss notification"
+            onClick={() => setWarning("")}
+          >
+            <X size={17} />
+          </button>
+        </div>
+      )}
+      <main id="main-content" tabIndex={-1} className="editor-layout">
+        <aside className="design-sidebar">
+          <Link href="/templates" className="back-to-templates">
+            <ArrowLeft size={16} />
+            Templates
+          </Link>
+          <p className="sidebar-caption">Choose your design</p>
+          <div className="editor-template-list">
+            {templates.map((item) => (
+              <Link
+                key={item.id}
+                href={`/editor/${item.id}`}
+                aria-label={`Switch to ${item.name}`}
+                aria-current={item.id === template.id ? "page" : undefined}
+              >
+                <div>
+                  <Image
+                    src={item.thumbnail}
+                    alt={item.name}
+                    width={160}
+                    height={160}
+                  />
+                  {item.id === template.id && (
+                    <span className="template-selected">
+                      <Check size={14} />
+                    </span>
+                  )}
+                </div>
+                <span>{item.name}</span>
+              </Link>
+            ))}
+          </div>
+          <Link className="button browse-button" href="/templates">
+            <Layers size={16} />
+            Browse all
+          </Link>
+        </aside>
+        <section
+          className="editor-workspace"
+          aria-label="Card canvas workspace"
+        >
+          <div className="canvas-toolbar">
+            <div className="history-tools">
+              <button
+                className="icon-button"
+                aria-label="Undo"
+                title="Undo (Ctrl/⌘ Z)"
+                disabled={!past}
+                onClick={() => store.getState().undo()}
+              >
+                <Undo2 size={19} />
+              </button>
+              <button
+                className="icon-button"
+                aria-label="Redo"
+                title="Redo (Ctrl/⌘ Shift Z)"
+                disabled={!future}
+                onClick={() => store.getState().redo()}
+              >
+                <Redo2 size={19} />
+              </button>
+            </div>
+            <div className="toolbar-style">
+              <TextStyleControls store={store} compact />
+            </div>
+          </div>
+          <div className="canvas-area">
+            <CardCanvas
+              template={template}
+              store={store}
+              onReady={onReady}
+              onIssues={onIssues}
+            />
+          </div>
+          <div className="canvas-footer">
+            <span>
+              <Maximize size={15} />
+              Fit to screen
+            </span>
+            <span>
+              1080 × 1080 px <span className="square-label">· Square</span>
+            </span>
+          </div>
+          <p className="canvas-tip">
+            Click an element to select · Drag to move · Use corners to resize
+          </p>
+          {issues.length > 0 && (
+            <div className="canvas-issues" role="alert">
+              <strong>A little adjustment needed</strong>
+              {issues.map((issue, index) => (
+                <button
+                  key={`${issue.id}-${index}`}
+                  onClick={() => {
+                    store.getState().select(issue.id);
+                    setTab("position");
+                  }}
+                >
+                  {issue.message}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+        <aside className="editor-panel" aria-label="Personalization controls">
+          <div
+            className="control-tabs"
+            role="tablist"
+            aria-label="Card controls"
+          >
+            {(
+              [
+                { id: "content", label: "Content", icon: Pencil },
+                { id: "style", label: "Style", icon: Palette },
+                { id: "position", label: "Position", icon: Move },
+                { id: "logo", label: "Logo", icon: ImagePlus },
+              ] as const
+            ).map(({ id, label, icon: Icon }, index) => (
+              <button
+                id={`tab-${id}`}
+                key={id}
+                role="tab"
+                aria-selected={tab === id}
+                aria-controls="editor-control-panel"
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => setTab(id)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    const tabs: ControlTab[] = [
+                      "content",
+                      "style",
+                      "position",
+                      "logo",
+                    ];
+                    const next =
+                      tabs[(index + (event.key === "ArrowRight" ? 1 : 3)) % 4];
+                    setTab(next);
+                    document.getElementById(`tab-${next}`)?.focus();
+                  }
+                }}
+              >
+                <Icon size={21} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <div
+            id="editor-control-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${tab}`}
+          >
+            <EditorControls store={store} tab={tab} />
+          </div>
+        </aside>
+      </main>
+      <dialog
+        ref={exportDialog}
+        className="export-dialog"
+        aria-labelledby="export-title"
+      >
+        <div className="dialog-heading">
+          <h2 id="export-title">Ready to make an impression?</h2>
+          <button
+            className="icon-button"
+            aria-label="Close export"
+            onClick={() => exportDialog.current?.close()}
+          >
+            <X size={21} />
+          </button>
+        </div>
+        <p>Download your card at its full 1080 × 1080 resolution.</p>
+        <label className="field">
+          <span>Image format</span>
+          <select
+            value={format}
+            onChange={(event) => {
+              setFormat(event.target.value as "png" | "jpeg");
+              setDownload(undefined);
+            }}
+          >
+            <option value="png">PNG — best quality</option>
+            <option value="jpeg">JPEG — smaller file</option>
+          </select>
+        </label>
+        {issues.length > 0 && (
+          <p className="error-message" role="alert">
+            Resolve the card issues before downloading.
+          </p>
+        )}
+        <button
+          className="button primary full-width"
+          disabled={exporting || issues.length > 0}
+          onClick={() => void exportCard()}
+        >
+          <Download size={18} />
+          {exporting ? "Preparing image…" : `Download ${format.toUpperCase()}`}
+        </button>
+        {download && (
+          <div className="download-fallback" role="status">
+            <p>Your card is ready.</p>
+            <a href={download.url} download={download.filename}>
+              Download again
+            </a>
+            <span> · </span>
+            <a href={download.url} target="_blank" rel="noreferrer">
+              Open image
+            </a>
+            <p>
+              On mobile, open the image and use your browser’s Share or Save
+              Image action if the download doesn’t start.
+            </p>
+          </div>
+        )}
+        <p className="dialog-note">
+          No watermark. No account. Just your good wishes.
+        </p>
+      </dialog>
+      <dialog
+        ref={previewDialog}
+        className="preview-dialog"
+        aria-labelledby="preview-title"
+      >
+        <div className="dialog-heading">
+          <h2 id="preview-title">Your card, ready to share</h2>
+          <button
+            className="icon-button"
+            aria-label="Close preview"
+            onClick={() => previewDialog.current?.close()}
+          >
+            <X size={21} />
+          </button>
+        </div>
+        {preview && (
+          <Image
+            src={preview}
+            alt="Full-resolution preview of your personalized greeting card"
+            width={1080}
+            height={1080}
+            unoptimized
+          />
+        )}
+        <p>Exactly the same image you’ll download. 1080 × 1080 px.</p>
+      </dialog>
+    </div>
+  );
+}
