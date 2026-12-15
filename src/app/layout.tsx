@@ -1,17 +1,43 @@
 import type { Metadata } from "next";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/plus-jakarta-sans/latin-600.css";
+import "@fontsource/plus-jakarta-sans/latin-700.css";
+import { SITE_DESCRIPTION, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 import "./globals.css";
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: "GreetKit",
   title: {
     default: "GreetKit — Good wishes. Great impressions.",
     template: "%s | GreetKit",
   },
-  description:
-    "Create beautiful, branded greeting cards for your business. Personalize a seasonal design and download it free, without signing in.",
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "GreetKit — Good wishes. Great impressions.",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: "GreetKit",
+    locale: "en_GB",
+    type: "website",
+    images: [SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GreetKit — Good wishes. Great impressions.",
+    description: SITE_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+  },
+  referrer: "strict-origin-when-cross-origin",
 };
 export default function RootLayout({
   children,

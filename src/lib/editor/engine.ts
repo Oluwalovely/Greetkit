@@ -31,6 +31,9 @@ export class CardEngine {
   private issues: CanvasIssue[] = [];
   private renderPending: Promise<void> = Promise.resolve();
   private selection: string | null = null;
+  private previousElements = new Map<string, CardElement>();
+  private previousIssues = new Map<string, CanvasIssue[]>();
+  private displayScale = 1;
 
   constructor(
     element: HTMLCanvasElement,
@@ -44,6 +47,9 @@ export class CardEngine {
       enableRetinaScaling: false,
       preserveObjectStacking: true,
       selection: false,
+      // Consume gestures on the artwork so the first touch can select and drag.
+      // The surrounding page remains scrollable on mobile.
+      allowTouchScrolling: false,
     });
     this.canvas.on("selection:created", this.handleSelection);
     this.canvas.on("selection:updated", this.handleSelection);
@@ -108,6 +114,28 @@ export class CardEngine {
     if (this.disposed) return;
     this.canvas.setDimensions({ width: size, height: size }, { cssOnly: true });
     this.canvas.calcOffset();
+    this.displayScale = size / this.template.width;
+    this.objects.forEach((object) => this.sizeControls(object));
+  }
+
+  private sizeControls(object: FabricObject) {
+    // Fabric controls are expressed in logical pixels; keep them usable on a
+    // CSS-scaled mobile canvas without changing the exported artwork.
+    object.set({
+      cornerSize: 10 / this.displayScale,
+      touchCornerSize: 44 / this.displayScale,
+    });
+    // Keep the rotation target away from neighbouring lines of text.
+    object.controls.mtr.x = 0.5;
+    object.controls.mtr.offsetX = 20 / this.displayScale;
+    object.controls.mtr.offsetY = -20 / this.displayScale;
+    if (object instanceof Textbox) {
+      // Enlarged top/bottom touch handles can cover the neighbouring text line.
+      // Touch users retain corner/width handles and precise Position controls.
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      object.setControlsVisibility({ mt: !coarse, mb: !coarse });
+    }
+    object.setCoords();
   }
 
   select(id: string | null) {
@@ -142,16 +170,16 @@ export class CardEngine {
       // the measured width instead of silently leaving the fitting constraint.
       splitByGrapheme: false,
     });
-    const fit = fitText(
-      element.fontSize,
-      element.minFontSize,
-      element,
-      (fontSize) => {
-        object.set({ fontSize, width: element.width });
-        object.initDimensions();
-        return { width: object.width, height: object.height };
-      },
-    );
+    const measure = (fontSize: number) => {
+      object.set({ fontSize, width: element.width });
+      object.initDimensions();
+      return { width: object.width, height: object.height };
+    };
+    let fit = fitText(element.fontSize, element.minFontSize, element, measure);
+    if (!fit.fits && measure(element.minFontSize).width > element.width) {
+      object.set({ splitByGrapheme: true });
+      fit = fitText(element.fontSize, element.minFontSize, element, measure);
+    }
     object.set({ fontSize: fit.fontSize, width: element.width });
     object.initDimensions();
     return fit.fits;
@@ -179,6 +207,12 @@ export class CardEngine {
       this.syncing = true;
       const issues: CanvasIssue[] = [];
       for (const element of draft.elements) {
+        if (this.previousElements.get(element.id) === element) {
+          issues.push(...(this.previousIssues.get(element.id) ?? []));
+          continue;
+        }
+        const issueStart = issues.length;
+        this.previousElements.set(element.id, element);
         let object = this.objects.get(element.id);
         if (element.type === "image") {
           if (!element.visible || !element.src) {
@@ -188,6 +222,7 @@ export class CardEngine {
               this.objects.delete(element.id);
               this.imageSources.delete(element.id);
             }
+            this.previousIssues.delete(element.id);
             continue;
           }
           const replacement = newImages.get(element.id);
@@ -250,7 +285,7 @@ export class CardEngine {
             mt: false,
             mb: false,
           });
-        object.setCoords();
+        this.sizeControls(object);
         const bounds = object.getBoundingRect();
         if (
           bounds.left < -0.5 ||
@@ -263,6 +298,7 @@ export class CardEngine {
             message: `${labelFor(element.id)} extends outside the card. Adjust its position, size, or rotation.`,
           });
         }
+        this.previousIssues.set(element.id, issues.slice(issueStart));
       }
       // Preserve JSON layer order even when a logo is inserted after text.
       draft.elements.forEach((element, index) => {
@@ -336,6 +372,8 @@ export class CardEngine {
     this.disposed = true;
     ++this.revision;
     this.objects.clear();
+    this.previousElements.clear();
+    this.previousIssues.clear();
     return this.canvas.dispose();
   }
 }

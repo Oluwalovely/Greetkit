@@ -1,57 +1,96 @@
 "use client";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Grid2X2, Search, Sparkles, TreePine } from "lucide-react";
-import { templates } from "@/data/templates";
-import { TemplateCard } from "./template-card";
-const filters = [
-  { id: "all", name: "All templates", icon: Grid2X2, count: templates.length },
-  {
-    id: "christmas",
-    name: "Christmas",
-    icon: TreePine,
-    count: templates.filter((item) => item.category === "christmas").length,
-  },
-  {
-    id: "new-year",
-    name: "New Year",
-    icon: Sparkles,
-    count: templates.filter((item) => item.category === "new-year").length,
-  },
-];
-export function TemplateGallery() {
-  const params = useSearchParams();
-  const initial = params.get("category");
-  const [category, setCategory] = useState(
-    initial === "christmas" || initial === "new-year" ? initial : "all",
-  );
-  const [query, setQuery] = useState("");
-  const filtered = templates.filter(
-    (template) =>
-      (category === "all" || template.category === category) &&
-      `${template.name} ${template.category}`
-        .toLowerCase()
-        .replaceAll("-", " ")
-        .includes(query.toLowerCase().trim()),
+
+export interface GalleryItem {
+  id: string;
+  name: string;
+  category: string;
+  card: ReactNode;
+}
+export type GalleryCategory = "all" | "christmas" | "new-year";
+export function parseCategory(value: string | null): GalleryCategory {
+  return value === "christmas" || value === "new-year" ? value : "all";
+}
+const filterLabels = [
+  { id: "all", name: "All templates", icon: Grid2X2 },
+  { id: "christmas", name: "Christmas", icon: TreePine },
+  { id: "new-year", name: "New Year", icon: Sparkles },
+] as const;
+const normalise = (value: string) =>
+  value.toLocaleLowerCase().replaceAll("-", " ").trim();
+
+/** Server-rendered cards are passed through this small filtering island. Neither
+ * Fabric nor the full template JSON/Zod registry is shipped with the gallery. */
+export function TemplateGallery({
+  items,
+  initialCategory,
+  initialQuery,
+}: {
+  items: GalleryItem[];
+  initialCategory: GalleryCategory;
+  initialQuery: string;
+}) {
+  const [category, setCategory] = useState(initialCategory);
+  const [query, setQuery] = useState(initialQuery);
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(window.location.search);
+      setCategory(parseCategory(params.get("category")));
+      setQuery(params.get("q") ?? "");
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function filter(
+    nextCategory: GalleryCategory,
+    nextQuery: string,
+    replace = false,
+  ) {
+    setCategory(nextCategory);
+    setQuery(nextQuery);
+    const params = new URLSearchParams();
+    if (nextCategory !== "all") params.set("category", nextCategory);
+    if (nextQuery.trim()) params.set("q", nextQuery);
+    const url = `/templates${params.size ? `?${params}` : ""}`;
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+  }
+  const filtered = items.filter(
+    (item) =>
+      (category === "all" || item.category === category) &&
+      normalise(`${item.name} ${item.category}`).includes(normalise(query)),
   );
   return (
     <main id="main-content" tabIndex={-1} className="gallery-layout">
       <aside className="gallery-sidebar">
         <h2>Browse templates</h2>
-        <div className="category-list" aria-label="Template categories">
-          {filters.map(({ id, name, icon: Icon, count }) => (
+        <form
+          action="/templates"
+          className="category-list"
+          aria-label="Template categories"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <input type="hidden" name="q" value={query} />
+          {filterLabels.map(({ id, name, icon: Icon }) => (
             <button
-              type="button"
+              type="submit"
+              name="category"
+              value={id}
               key={id}
-              onClick={() => setCategory(id)}
+              onClick={() => filter(id, query)}
               aria-pressed={category === id}
             >
-              <Icon size={20} />
+              <Icon size={20} aria-hidden="true" />
               <span>{name}</span>
-              <small>{count}</small>
+              <small>
+                {id === "all"
+                  ? items.length
+                  : items.filter((item) => item.category === id).length}
+              </small>
             </button>
           ))}
-        </div>
+        </form>
         <div className="sidebar-note">
           <Sparkles size={23} />
           <h3>
@@ -73,20 +112,30 @@ export function TemplateGallery() {
           </h1>
           <p>Thoughtful designs. Your business. A personal touch.</p>
         </div>
-        <div className="gallery-tools">
+        <form
+          action="/templates"
+          role="search"
+          className="gallery-tools"
+          onSubmit={(event) => {
+            event.preventDefault();
+            filter(category, query);
+          }}
+        >
+          <input type="hidden" name="category" value={category} />
           <label className="search-field">
-            <Search size={20} />
+            <Search size={20} aria-hidden="true" />
             <span className="sr-only">Search templates</span>
             <input
+              name="q"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => filter(category, event.target.value, true)}
               type="search"
               placeholder="Search Christmas, New Year…"
             />
           </label>
           <span className="format-tag">1080 × 1080 · Square</span>
-        </div>
-        <p className="result-count" role="status">
+        </form>
+        <p className="result-count" role="status" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "template" : "templates"}
           {category !== "all"
             ? ` for ${category === "christmas" ? "Christmas" : "New Year"}`
@@ -94,29 +143,26 @@ export function TemplateGallery() {
         </p>
         {filtered.length ? (
           <div className="template-grid">
-            {filtered.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+            {filtered.map((item) => (
+              <div key={item.id}>{item.card}</div>
             ))}
           </div>
         ) : (
           <div className="empty-state">
-            <Search size={32} />
+            <Search size={32} aria-hidden="true" />
             <h2>No cards found</h2>
-            <p>Try another search or explore all three designs.</p>
+            <p>Try another search or explore all {items.length} designs.</p>
             <button
               className="button primary"
-              onClick={() => {
-                setQuery("");
-                setCategory("all");
-              }}
+              onClick={() => filter("all", "")}
             >
               Show all templates <ArrowRight size={18} />
             </button>
           </div>
         )}
         <div className="gallery-footnote">
-          <Sparkles size={17} /> All designs are free to personalize and
-          download. No account needed.
+          <Sparkles size={17} />
+          All designs are free to personalise and download. No account needed.
         </div>
       </section>
     </main>

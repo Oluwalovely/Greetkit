@@ -52,7 +52,14 @@ export function CardCanvas({ template, store, onReady, onIssues }: Props) {
           "aria-label",
           "Interactive greeting card. Use the personalization controls for keyboard editing, resizing, and positioning.",
         );
-        const resize = () => engine?.resize(Math.max(1, container.clientWidth));
+        let lastSize = 0;
+        const resize = () => {
+          const size = Math.max(1, container.clientWidth);
+          if (size !== lastSize) {
+            lastSize = size;
+            engine?.resize(size);
+          }
+        };
         observer = new ResizeObserver(resize);
         observer.observe(container);
         resize();
@@ -64,6 +71,7 @@ export function CardCanvas({ template, store, onReady, onIssues }: Props) {
         unsubscribe = store.subscribe((state, previous) => {
           if (state.draft !== previous.draft)
             void engine!.render(state.draft).catch((cause: unknown) => {
+              if (!cancelled) onReady(null);
               if (!cancelled)
                 setError(
                   cause instanceof Error

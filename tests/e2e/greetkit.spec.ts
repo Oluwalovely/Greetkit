@@ -22,18 +22,18 @@ test("landing and gallery provide real designs and working filters", async ({
   await page
     .getByRole("link", { name: "Create a greeting card", exact: true })
     .click();
-  await expect(page.locator(".template-card")).toHaveCount(3);
+  await expect(page.locator(".template-card:visible")).toHaveCount(3);
   await page.getByRole("button", { name: "New Year" }).click();
-  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card:visible")).toHaveCount(1);
   await page.getByRole("button", { name: "All templates" }).click();
   await page.getByRole("searchbox", { name: "Search templates" }).fill("white");
-  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card:visible")).toHaveCount(1);
   await page.getByRole("searchbox").fill("no-such-card");
   await expect(
     page.getByRole("heading", { name: "No cards found" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Show all templates" }).click();
-  await expect(page.locator(".template-card")).toHaveCount(3);
+  await expect(page.locator(".template-card:visible")).toHaveCount(3);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -137,6 +137,12 @@ for (const id of ["emerald-christmas", "white-christmas", "midnight-2027"]) {
       const filename = test.info().outputPath(download.suggestedFilename());
       await download.saveAs(filename);
       const bytes = await readFile(filename);
+      expect(bytes.subarray(0, 2).toString("hex")).toBe(
+        format === "png" ? "8950" : "ffd8",
+      );
+      expect(download.suggestedFilename()).toBe(
+        `greetkit-${id}-1080x1080.${format === "jpeg" ? "jpg" : "png"}`,
+      );
       const size = await page.evaluate(
         async ({ data, type }) => {
           const blob = new Blob([new Uint8Array(data)], { type });
@@ -148,7 +154,8 @@ for (const id of ["emerald-christmas", "white-christmas", "midnight-2027"]) {
         { data: Array.from(bytes), type: `image/${format}` },
       );
       expect(size).toEqual([1080, 1080]);
-      if (format === "png") expect(Array.from(bytes)).toEqual(previewBytes);
+      if (format === "png")
+        expect(bytes.equals(Buffer.from(previewBytes))).toBe(true);
     }
     await page.getByRole("button", { name: "Close export" }).click();
     // A different template must never inherit the current template's edits.

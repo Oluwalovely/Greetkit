@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTemplate, templates } from "@/data/templates";
 import { Editor } from "@/components/editor/editor";
+import { pageMetadata } from "@/lib/site";
 export function generateStaticParams() {
   return templates.map((template) => ({ templateId: template.id }));
 }
@@ -10,7 +11,14 @@ export async function generateMetadata({
   params: Promise<{ templateId: string }>;
 }) {
   const { templateId } = await params;
-  return { title: `Edit ${getTemplate(templateId)?.name ?? "greeting card"}` };
+  const template = getTemplate(templateId);
+  if (!template)
+    return { title: "Card not found", robots: { index: false, follow: true } };
+  return pageMetadata(
+    `Edit ${template.name}`,
+    `Personalise the ${template.name} greeting card with your business logo, message, and colours. Download a 1080 × 1080 PNG or JPEG.`,
+    `/editor/${template.id}`,
+  );
 }
 export default async function EditorPage({
   params,

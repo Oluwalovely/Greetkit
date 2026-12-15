@@ -24,7 +24,9 @@ import { Brand } from "@/components/brand";
 import { templates } from "@/data/templates";
 import type { CardDraft, CardTemplate } from "@/lib/templates/schema";
 import { createEditorStore, type EditorStore } from "@/lib/editor/store";
-import { loadDraft, saveDraft } from "@/lib/editor/drafts";
+import { clearDrafts, loadDraft, saveDraft } from "@/lib/editor/drafts";
+import { DraftWriter } from "@/lib/editor/draft-writer";
+import { previewSource } from "@/lib/templates/preview";
 import type { CardEngine, CanvasIssue } from "@/lib/editor/engine";
 import { CardCanvas } from "./card-canvas";
 import {
@@ -101,7 +103,7 @@ function EditorSession({
   const engine = useRef<CardEngine | null>(null);
   const exportDialog = useRef<HTMLDialogElement>(null);
   const previewDialog = useRef<HTMLDialogElement>(null);
-  const saveQueue = useRef(Promise.resolve());
+  const writer = useRef<DraftWriter | null>(null);
   const urls = useRef<{ preview?: string; download?: string }>({});
   const past = useStore(store, (state) => state.past.length);
   const future = useStore(store, (state) => state.future.length);
@@ -112,29 +114,69 @@ function EditorSession({
   const onIssues = useCallback((value: CanvasIssue[]) => setIssues(value), []);
 
   const persist = useCallback((draft: CardDraft) => {
-    setStatus("Saving on this device…");
-    saveQueue.current = saveQueue.current
-      .catch(() => undefined)
-      .then(() => saveDraft(draft))
-      .then(() => setStatus("Saved on this device"))
-      .catch((cause: unknown) => {
-        setStatus("Draft not saved");
+    writer.current?.schedule(draft);
+    return writer.current?.flush() ?? Promise.resolve();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const queue = new DraftWriter(saveDraft, (state, cause) => {
+      if (!active) return;
+      setStatus(
+        state === "saving"
+          ? "Saving on this device…"
+          : state === "saved"
+            ? "Saved on this device"
+            : "Draft not saved",
+      );
+      if (state === "error")
         setWarning(
           cause instanceof Error
             ? cause.message
             : "Your draft could not be saved. Download your card before leaving.",
         );
-      });
-    return saveQueue.current;
-  }, []);
+    });
+    writer.current = queue;
+    const unsubscribe = store.subscribe((state, previous) => {
+      if (state.draft !== previous.draft) queue.schedule(state.draft);
+    });
+    const flush = () => {
+      void queue.flush();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+      flush();
+    };
+  }, [store]);
 
-  useEffect(
-    () =>
-      store.subscribe((state, previous) => {
-        if (state.draft !== previous.draft) void persist(state.draft);
-      }),
-    [store, persist],
-  );
+  async function clearSavedDrafts() {
+    if (
+      !window.confirm(
+        "Delete all saved GreetKit drafts in this browser? The open card stays available in this tab. New edits will save again. Close other GreetKit tabs to prevent them saving new drafts.",
+      )
+    )
+      return;
+    await writer.current?.flush();
+    try {
+      await clearDrafts();
+      setStatus("Saved drafts cleared");
+      setWarning("");
+    } catch (cause) {
+      setWarning(
+        cause instanceof Error
+          ? cause.message
+          : "Saved drafts could not be cleared.",
+      );
+    }
+  }
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z")
@@ -261,10 +303,11 @@ function EditorSession({
               >
                 <div>
                   <Image
-                    src={item.thumbnail}
+                    src={previewSource(item)}
                     alt={item.name}
                     width={160}
                     height={160}
+                    sizes="(max-width: 1000px) 44px, 180px"
                   />
                   {item.id === template.id && (
                     <span className="template-selected">
@@ -395,10 +438,25 @@ function EditorSession({
             role="tabpanel"
             aria-labelledby={`tab-${tab}`}
           >
-            <EditorControls store={store} tab={tab} />
+            <EditorControls
+              store={store}
+              tab={tab}
+              onClearDrafts={() => void clearSavedDrafts()}
+            />
           </div>
         </aside>
       </main>
+      <div className="mobile-editor-actions">
+        <p>Happy with your card?</p>
+        <button
+          className="button primary"
+          disabled={!ready || exporting}
+          onClick={() => exportDialog.current?.showModal()}
+        >
+          <Download size={17} />
+          Download your card
+        </button>
+      </div>
       <dialog
         ref={exportDialog}
         className="export-dialog"
@@ -435,7 +493,7 @@ function EditorSession({
         )}
         <button
           className="button primary full-width"
-          disabled={exporting || issues.length > 0}
+          disabled={!ready || exporting || issues.length > 0}
           onClick={() => void exportCard()}
         >
           <Download size={18} />

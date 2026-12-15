@@ -174,9 +174,11 @@ export function TextStyleControls({
 export function EditorControls({
   store,
   tab,
+  onClearDrafts,
 }: {
   store: EditorStore;
   tab: ControlTab;
+  onClearDrafts: () => void;
 }) {
   const draft = useStore(store, (state) => state.draft);
   const selectedId = useStore(store, (state) => state.selectedId);
@@ -427,6 +429,9 @@ export function EditorControls({
           Reset design
         </button>
         <p>Square format · 1080 × 1080 pixels</p>
+        <button className="clear-drafts" onClick={onClearDrafts}>
+          Clear saved drafts
+        </button>
       </div>
     </div>
   );

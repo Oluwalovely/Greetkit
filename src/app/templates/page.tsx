@@ -1,21 +1,49 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { TemplateGallery } from "@/components/template-gallery";
-export const metadata: Metadata = { title: "Greeting card templates" };
-export default function TemplatesPage() {
+import { TemplateCard } from "@/components/template-card";
+import { GalleryLoading } from "@/components/gallery-loading";
+import { templates } from "@/data/templates";
+import { pageMetadata } from "@/lib/site";
+export const metadata = pageMetadata(
+  "Greeting card templates",
+  "Browse original Christmas and New Year greeting cards. Personalise a design with your business branding and download it free.",
+  "/templates",
+);
+type Query = Promise<{ category?: string; q?: string }>;
+async function Gallery({ searchParams }: { searchParams: Query }) {
+  const query = await searchParams;
+  const category =
+    query.category === "christmas" || query.category === "new-year"
+      ? query.category
+      : "all";
+  return (
+    <TemplateGallery
+      key={`${category}:${query.q ?? ""}`}
+      initialCategory={category}
+      initialQuery={query.q ?? ""}
+      items={templates.map((template) => ({
+        id: template.id,
+        name: template.name,
+        category: template.category,
+        card: <TemplateCard template={template} />,
+      }))}
+    />
+  );
+}
+export default function TemplatesPage({
+  searchParams,
+}: {
+  searchParams: Query;
+}) {
   return (
     <>
       <SiteHeader active="templates" />
-      <Suspense
-        fallback={
-          <main id="main-content" tabIndex={-1} className="page-loading">
-            Loading templates…
-          </main>
-        }
-      >
-        <TemplateGallery />
+      <Suspense fallback={<GalleryLoading />}>
+        <Gallery searchParams={searchParams} />
       </Suspense>
+      <SiteFooter />
     </>
   );
 }

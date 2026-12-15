@@ -10,7 +10,11 @@ import {
   Zap,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
-import { Brand } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
+import { TemplateCard } from "@/components/template-card";
+import { FAQ } from "@/components/faq";
+import { SITE_DESCRIPTION } from "@/lib/site";
+import { previewSource } from "@/lib/templates/preview";
 import { templates } from "@/data/templates";
 export default function Home() {
   return (
@@ -24,10 +28,7 @@ export default function Home() {
               <br />
               Great <span>impressions.</span>
             </h1>
-            <p>
-              Create beautiful, branded greeting cards that make your customers
-              feel remembered.
-            </p>
+            <p>{SITE_DESCRIPTION}</p>
             <Link href="/templates" className="button primary large">
               Create a greeting card <ArrowRight size={20} />
             </Link>
@@ -52,16 +53,18 @@ export default function Home() {
           >
             {templates.slice(0, 3).map((template, index) => (
               <Link
+                prefetch={false}
                 key={template.id}
                 className={`hero-card hero-card-${index}`}
                 href={`/editor/${template.id}`}
                 aria-label={`Create a ${template.name} card`}
               >
                 <Image
-                  src={template.thumbnail}
-                  alt={template.name}
-                  width={540}
-                  height={540}
+                  src={previewSource(template)}
+                  alt={`${template.name} business greeting card`}
+                  width={1080}
+                  height={1080}
+                  sizes="(max-width: 760px) 55vw, 25vw"
                   priority
                 />
               </Link>
@@ -98,16 +101,56 @@ export default function Home() {
           <p>Find the right design for your next good wish.</p>
           <div className="occasion-links">
             <Link href="/templates?category=christmas">
-              Christmas <span>2 designs</span>
+              Christmas{" "}
+              <span>
+                {
+                  templates.filter((item) => item.category === "christmas")
+                    .length
+                }{" "}
+                designs
+              </span>
               <ArrowRight size={18} />
             </Link>
             <Link href="/templates?category=new-year">
-              New Year <span>1 design</span>
+              New Year{" "}
+              <span>
+                {
+                  templates.filter((item) => item.category === "new-year")
+                    .length
+                }{" "}
+                design
+              </span>
               <ArrowRight size={18} />
             </Link>
             <Link href="/templates">
               View all templates <ArrowRight size={18} />
             </Link>
+          </div>
+        </section>
+        <section
+          id="featured-templates"
+          className="featured-section page-width"
+          aria-labelledby="featured-heading"
+        >
+          <div className="section-heading">
+            <div>
+              <h2 id="featured-heading">
+                A thoughtful start. A personal finish.
+              </h2>
+              <p>Three original designs, ready for your business.</p>
+            </div>
+            <Link href="/templates">
+              Explore templates <ArrowRight size={17} />
+            </Link>
+          </div>
+          <div className="template-grid">
+            {templates.map((template) => (
+              <TemplateCard
+                key={template.id}
+                template={template}
+                headingLevel={3}
+              />
+            ))}
           </div>
         </section>
         <section id="how-it-works" className="how-section page-width">
@@ -138,12 +181,9 @@ export default function Home() {
             Find your card <ArrowRight size={18} />
           </Link>
         </section>
+        <FAQ />
       </main>
-      <footer className="site-footer page-width">
-        <Brand />
-        <p>Good wishes, beautifully personal.</p>
-        <span>Made for your business.</span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

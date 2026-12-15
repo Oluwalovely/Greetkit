@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored tooling and generated audit output are not application source.
+    ".agents/**",
+    ".impeccable/**",
+    "artifacts/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 
