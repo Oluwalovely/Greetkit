@@ -1252,10 +1252,56 @@ dialog::backdrop {
   width: min(650px, calc(100% - 24px));
   padding: 20px;
 }
-.preview-dialog > img {
+.preview-dialog .dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fdfcfa;
+}
+.preview-viewport {
   width: min(100%, 65dvh);
+  aspect-ratio: 1;
   margin: 15px auto;
   border-radius: 3px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.preview-viewport:active {
+  cursor: grabbing;
+}
+.preview-viewport img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: center;
+}
+.preview-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.preview-zoom-controls .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.preview-zoom-controls .button {
+  min-height: 44px;
+  font-size: 12px;
+}
+.preview-zoom-controls output {
+  min-width: 45px;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.preview-dialog > .preview-gesture-hint {
+  font-size: 12px;
+  margin-bottom: 12px;
 }
 .preview-dialog > p {
   text-align: center;

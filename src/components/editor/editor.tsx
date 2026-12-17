@@ -29,6 +29,7 @@ import { DraftWriter } from "@/lib/editor/draft-writer";
 import { previewSource } from "@/lib/templates/preview";
 import type { CardEngine, CanvasIssue } from "@/lib/editor/engine";
 import { CardCanvas } from "./card-canvas";
+import { ZoomablePreview } from "./zoomable-preview";
 import {
   EditorControls,
   TextStyleControls,
@@ -621,15 +622,7 @@ function EditorSession({
             <X size={21} />
           </button>
         </div>
-        {preview && (
-          <Image
-            src={preview}
-            alt="Full-resolution preview of your personalized greeting card"
-            width={1080}
-            height={1080}
-            unoptimized
-          />
-        )}
+        {preview && <ZoomablePreview key={preview} src={preview} />}
         <p>Exactly the same image you’ll download. 1080 × 1080 px.</p>
       </dialog>
     </div>
