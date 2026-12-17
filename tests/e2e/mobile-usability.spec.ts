@@ -56,7 +56,7 @@ test("mobile preview stays reachable while editing and shows the latest text", a
     const action = page.getByRole("button", { name, exact: true });
     await expect(action).toBeInViewport();
     const scroll = await page.evaluate(() => window.scrollY);
-    if (test.info().project.name === "mobile") await action.tap();
+    if (test.info().project.name !== "desktop") await action.tap();
     else {
       await action.focus();
       await page.keyboard.press("Enter");

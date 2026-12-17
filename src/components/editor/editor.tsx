@@ -235,14 +235,15 @@ function EditorSession({
     };
   }, [store]);
 
-  async function exportCard(isPreview = false) {
+  async function exportCard(isPreview = false, opener?: HTMLElement) {
     if (!engine.current) return;
     if (isPreview) {
       previewScroll.current = { x: window.scrollX, y: window.scrollY };
       previewTrigger.current =
-        document.activeElement instanceof HTMLElement
+        opener ??
+        (document.activeElement instanceof HTMLElement
           ? document.activeElement
-          : null;
+          : null);
     }
     setExporting(true);
     try {
@@ -300,7 +301,7 @@ function EditorSession({
           <button
             className="button"
             disabled={!ready || exporting || issues.length > 0}
-            onClick={() => void exportCard(true)}
+            onClick={(event) => void exportCard(true, event.currentTarget)}
           >
             <Eye size={17} />
             <span>Preview</span>
@@ -446,7 +447,7 @@ function EditorSession({
                 aria-label="Open full-size card preview"
                 title="Open full-size card preview"
                 disabled={!ready || exporting || issues.length > 0}
-                onClick={() => void exportCard(true)}
+                onClick={(event) => void exportCard(true, event.currentTarget)}
               >
                 <canvas
                   ref={livePreview}
@@ -459,7 +460,7 @@ function EditorSession({
               <button
                 className="button"
                 disabled={!ready || exporting || issues.length > 0}
-                onClick={() => void exportCard(true)}
+                onClick={(event) => void exportCard(true, event.currentTarget)}
               >
                 <Eye size={17} />
                 Preview card

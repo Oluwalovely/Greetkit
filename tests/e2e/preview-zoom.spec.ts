@@ -4,6 +4,13 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
   page,
   context,
 }, info) => {
+  if (info.project.name === "mobile-webkit") {
+    info.annotations.push({
+      type: "coverage-limit",
+      description:
+        "WebKit verifies native taps/double-taps, zoom controls, reset and return to editing. Native multi-touch pinch/pan requires real iPhone testing; the CDP gesture branch runs only in mobile Chromium.",
+    });
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/editor/emerald-christmas");
   await expect(
@@ -25,7 +32,7 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
   });
   const level = page.getByLabel("Preview zoom level");
   await expect(level).toHaveText("100%");
-  if (info.project.name === "mobile") {
+  if (info.project.name !== "desktop") {
     await viewport.tap();
     await viewport.tap();
     await expect(level).toHaveText("200%");

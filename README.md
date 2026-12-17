@@ -75,7 +75,9 @@ npm run test:e2e
 npm run build
 ```
 
-Browser tests use installed Google Chrome, with desktop and iPhone-sized Chromium touch emulation. If Chrome is unavailable, install it or remove `channel: "chrome"` from `playwright.config.ts` and run `npx playwright install chromium`. The suite reuses a development server on port 3000 or starts one. Screenshots are saved in `artifacts/`; failed tests retain traces in `test-results/`. Both output dimensions and byte-for-byte equality between preview PNG and downloaded PNG are checked. Real iOS Safari download/share behavior needs device testing; the Open image fallback is included for it.
+Browser tests include desktop Chrome, iPhone-sized Chromium touch emulation and an iPhone-profile WebKit project (`mobile-webkit`). Install its browser with `npx playwright install webkit`. Chrome projects use installed Google Chrome; if unavailable, remove their `channel: "chrome"` settings and run `npx playwright install chromium`. The suite reuses a development server on port 3000 or starts one. Screenshots are saved in `artifacts/`; failed tests retain traces in `test-results/`. Both output dimensions and byte-for-byte equality between preview PNG and downloaded PNG are checked.
+
+WebKit checks native taps/double-taps, preview zoom buttons, reset, focus/scroll restoration and layouts. It is a desktop WebKit build with iPhone emulation, not physical iPhone Safari. Native multi-touch injection in these tests uses Chromium CDP and is not available in the WebKit project; that coverage limit is recorded in the gesture test. Confirm pinch/pan, on-screen keyboard and Save Image/Share on a real iPhone. The owner reported the preview gesture flow working on their iPhone on 17 December 2026; no specific device/iOS version was supplied.
 
 To test a production build, run `npm run build`, then `npm start -- --port 3001`. In another PowerShell window:
 
