@@ -27,6 +27,14 @@ export default defineConfig({
       },
     },
     {
+      name: "android-chrome",
+      use: {
+        ...devices["Pixel 7"],
+        browserName: "chromium",
+        channel: "chrome",
+      },
+    },
+    {
       name: "mobile-webkit",
       use: { ...devices["iPhone 13"], browserName: "webkit" },
     },

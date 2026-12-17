@@ -45,7 +45,7 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
     await viewport.dblclick();
     await expect(level).toHaveText("100%");
   }
-  if (info.project.name === "mobile") {
+  if (info.project.name === "mobile" || info.project.name === "android-chrome") {
     const cdp = await context.newCDPSession(page);
     const box = (await viewport.boundingBox())!;
     const x = box.x + box.width / 2,
@@ -87,6 +87,28 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
     });
     await expect(image).not.toHaveAttribute("style", before!);
     await expect(level).toHaveText(zoomAfterPinch);
+    // Pinch inward after panning: it must return to fit without zooming the page.
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { id: 1, x: x - 94, y },
+        { id: 2, x: x + 94, y },
+      ],
+    });
+    for (let i = 1; i <= 8; i++)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [
+          { id: 1, x: x - 94 + i * 10, y },
+          { id: 2, x: x + 94 - i * 10, y },
+        ],
+      });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(level).toHaveText("100%");
+    expect(await page.evaluate(() => window.visualViewport?.scale)).toBe(1);
     await cdp.detach();
   }
   await page.getByRole("button", { name: "Reset zoom", exact: true }).click();
