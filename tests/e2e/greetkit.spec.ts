@@ -43,6 +43,8 @@ test("landing and gallery provide real designs and working filters", async ({
   await page.screenshot({
     path: `artifacts/gallery-${info.project.name}.png`,
     fullPage: true,
+    // A 30-card mobile gallery exceeds WebKit's bitmap limit at device scale.
+    scale: "css",
   });
 });
 
@@ -85,10 +87,15 @@ for (const id of [
       .getByRole("textbox", { name: "Website or contact" })
       .fill("hello@acme.example");
     await page.getByRole("tab", { name: "Logo", exact: true }).click();
-    // A real decoded raster, chosen from the original assets, exercises upload.
-    await page
-      .getByLabel("Upload business logo")
-      .setInputFiles(path.resolve("public/thumbnails/white-christmas.webp"));
+    // Transfer the original raster bytes rather than relying on WebKit's
+    // platform-specific temporary-file access for path-based uploads.
+    await page.getByLabel("Upload business logo").setInputFiles({
+      name: "white-christmas.webp",
+      mimeType: "image/webp",
+      buffer: await readFile(
+        path.resolve("public/thumbnails/white-christmas.webp"),
+      ),
+    });
     await expect(
       page.getByRole("button", { name: "Remove logo" }),
     ).toBeVisible();
