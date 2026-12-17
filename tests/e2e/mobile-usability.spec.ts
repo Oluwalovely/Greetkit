@@ -16,6 +16,8 @@ test("live miniature stays visible at message and contact and reflects edits", a
     });
     await message.fill(`Live greeting at ${width}`);
     await expect(miniature).toBeInViewport();
+    const size = await miniature.boundingBox();
+    expect(size!.width).toBeGreaterThanOrEqual(width === 320 ? 128 : 144);
     const before = await miniature.evaluate((canvas: HTMLCanvasElement) =>
       canvas.toDataURL(),
     );

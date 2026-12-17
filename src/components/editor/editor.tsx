@@ -442,8 +442,8 @@ function EditorSession({
             <div className="mobile-preview-action">
               <canvas
                 ref={livePreview}
-                width={312}
-                height={312}
+                width={480}
+                height={480}
                 className="mobile-live-preview"
                 role="img"
                 aria-label="Live preview of your greeting card"

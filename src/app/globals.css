@@ -2343,22 +2343,25 @@ p {
     padding: 10px 16px;
   }
   .mobile-live-preview {
-    width: 104px;
-    height: 104px;
+    width: clamp(128px, 38vw, 160px);
+    height: auto;
+    aspect-ratio: 1;
     flex-shrink: 0;
     border-radius: 6px;
     border: 1px solid var(--line);
   }
   .mobile-preview-action .button {
     min-height: 44px;
+    font-size: 12px;
+    padding-inline: 12px;
   }
   #editor-control-panel {
-    scroll-margin-top: 220px;
+    scroll-margin-top: 280px;
   }
   .editor-panel input,
   .editor-panel textarea,
   .editor-panel select {
-    scroll-margin-top: 220px;
+    scroll-margin-top: 280px;
     scroll-margin-bottom: 24px;
   }
   .canvas-toolbar {
