@@ -294,9 +294,15 @@ function EditorSession({
           </Link>
           <p className="sidebar-caption">Choose your design</p>
           <div className="editor-template-list">
-            {templates.map((item) => (
+            {[
+              template,
+              ...templates
+                .filter((item) => item.id !== template.id)
+                .slice(0, 5),
+            ].map((item) => (
               <Link
                 key={item.id}
+                prefetch={false}
                 href={`/editor/${item.id}`}
                 aria-label={`Switch to ${item.name}`}
                 aria-current={item.id === template.id ? "page" : undefined}

@@ -22,9 +22,9 @@ test("landing and gallery provide real designs and working filters", async ({
   await page
     .getByRole("link", { name: "Create a greeting card", exact: true })
     .click();
-  await expect(page.locator(".template-card:visible")).toHaveCount(3);
+  await expect(page.locator(".template-card:visible")).toHaveCount(30);
   await page.getByRole("button", { name: "New Year" }).click();
-  await expect(page.locator(".template-card:visible")).toHaveCount(1);
+  await expect(page.locator(".template-card:visible")).toHaveCount(8);
   await page.getByRole("button", { name: "All templates" }).click();
   await page.getByRole("searchbox", { name: "Search templates" }).fill("white");
   await expect(page.locator(".template-card:visible")).toHaveCount(1);
@@ -33,7 +33,7 @@ test("landing and gallery provide real designs and working filters", async ({
     page.getByRole("heading", { name: "No cards found" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Show all templates" }).click();
-  await expect(page.locator(".template-card:visible")).toHaveCount(3);
+  await expect(page.locator(".template-card:visible")).toHaveCount(30);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -46,7 +46,14 @@ test("landing and gallery provide real designs and working filters", async ({
   });
 });
 
-for (const id of ["emerald-christmas", "white-christmas", "midnight-2027"]) {
+for (const id of [
+  "emerald-christmas",
+  "white-christmas",
+  "midnight-2027",
+  "olive-and-gold",
+  "with-gratitude",
+  "fresh-start",
+]) {
   test(`${id}: editing, logo, history, persistence and pixel-exact exports`, async ({
     page,
   }, info) => {

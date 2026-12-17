@@ -8,14 +8,18 @@ export interface GalleryItem {
   category: string;
   card: ReactNode;
 }
-export type GalleryCategory = "all" | "christmas" | "new-year";
-export function parseCategory(value: string | null): GalleryCategory {
-  return value === "christmas" || value === "new-year" ? value : "all";
-}
+import {
+  categories,
+  categoryName,
+  parseCategory,
+  type GalleryCategory,
+} from "@/lib/templates/categories";
 const filterLabels = [
   { id: "all", name: "All templates", icon: Grid2X2 },
-  { id: "christmas", name: "Christmas", icon: TreePine },
-  { id: "new-year", name: "New Year", icon: Sparkles },
+  ...categories.map((category) => ({
+    ...category,
+    icon: category.id === "christmas" ? TreePine : Sparkles,
+  })),
 ] as const;
 const normalise = (value: string) =>
   value.toLocaleLowerCase().replaceAll("-", " ").trim();
@@ -59,7 +63,9 @@ export function TemplateGallery({
   const filtered = items.filter(
     (item) =>
       (category === "all" || item.category === category) &&
-      normalise(`${item.name} ${item.category}`).includes(normalise(query)),
+      normalise(
+        `${item.name} ${item.category} ${categoryName(item.category)}`,
+      ).includes(normalise(query)),
   );
   return (
     <main id="main-content" tabIndex={-1} className="gallery-layout">
@@ -130,7 +136,7 @@ export function TemplateGallery({
               value={query}
               onChange={(event) => filter(category, event.target.value, true)}
               type="search"
-              placeholder="Search Christmas, New Year…"
+              placeholder="Search designs or occasions…"
             />
           </label>
           <span className="format-tag">1080 × 1080 · Square</span>
@@ -138,7 +144,7 @@ export function TemplateGallery({
         <p className="result-count" role="status" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "template" : "templates"}
           {category !== "all"
-            ? ` for ${category === "christmas" ? "Christmas" : "New Year"}`
+            ? ` for ${categoryName(category)}`
             : " to make your own"}
         </p>
         {filtered.length ? (

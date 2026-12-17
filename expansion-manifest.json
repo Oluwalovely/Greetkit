@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "added": 27,
+  "expectedTotal": 30,
+  "templates": [
+    {
+      "id": "crimson-noel",
+      "name": "Crimson Noel",
+      "category": "christmas",
+      "background": "/backgrounds/crimson-noel.webp",
+      "configuration": "src/data/templates/crimson-noel.json",
+      "style": "ornaments"
+    },
+    {
+      "id": "nordic-pine",
+      "name": "Nordic Pine",
+      "category": "christmas",
+      "background": "/backgrounds/nordic-pine.webp",
+      "configuration": "src/data/templates/nordic-pine.json",
+      "style": "pine"
+    },
+    {
+      "id": "candy-cane",
+      "name": "Candy Cane",
+      "category": "christmas",
+      "background": "/backgrounds/candy-cane.webp",
+      "configuration": "src/data/templates/candy-cane.json",
+      "style": "candy"
+    },
+    {
+      "id": "silent-night",
+      "name": "Silent Night",
+      "category": "christmas",
+      "background": "/backgrounds/silent-night.webp",
+      "configuration": "src/data/templates/silent-night.json",
+      "style": "winter"
+    },
+    {
+      "id": "evergreen-wreath",
+      "name": "Evergreen Wreath",
+      "category": "christmas",
+      "background": "/backgrounds/evergreen-wreath.webp",
+      "configuration": "src/data/templates/evergreen-wreath.json",
+      "style": "wreath"
+    },
+    {
+      "id": "golden-noel",
+      "name": "Golden Noel",
+      "category": "christmas",
+      "background": "/backgrounds/golden-noel.webp",
+      "configuration": "src/data/templates/golden-noel.json",
+      "style": "deco"
+    },
+    {
+      "id": "retro-christmas",
+      "name": "Retro Christmas",
+      "category": "christmas",
+      "background": "/backgrounds/retro-christmas.webp",
+      "configuration": "src/data/templates/retro-christmas.json",
+      "style": "retro"
+    },
+    {
+      "id": "gingerbread-joy",
+      "name": "Gingerbread Joy",
+      "category": "christmas",
+      "background": "/backgrounds/gingerbread-joy.webp",
+      "configuration": "src/data/templates/gingerbread-joy.json",
+      "style": "ginger"
+    },
+    {
+      "id": "golden-beginnings",
+      "name": "Golden Beginnings",
+      "category": "new-year",
+      "background": "/backgrounds/golden-beginnings.webp",
+      "configuration": "src/data/templates/golden-beginnings.json",
+      "style": "rays"
+    },
+    {
+      "id": "champagne-toast",
+      "name": "Champagne Toast",
+      "category": "new-year",
+      "background": "/backgrounds/champagne-toast.webp",
+      "configuration": "src/data/templates/champagne-toast.json",
+      "style": "bubbles"
+    },
+    {
+      "id": "electric-countdown",
+      "name": "Electric Countdown",
+      "category": "new-year",
+      "background": "/backgrounds/electric-countdown.webp",
+      "configuration": "src/data/templates/electric-countdown.json",
+      "style": "orbit"
+    },
+    {
+      "id": "jubilee",
+      "name": "Jubilee",
+      "category": "new-year",
+      "background": "/backgrounds/jubilee.webp",
+      "configuration": "src/data/templates/jubilee.json",
+      "style": "confetti"
+    },
+    {
+      "id": "art-deco-2027",
+      "name": "Art Deco 2027",
+      "category": "new-year",
+      "background": "/backgrounds/art-deco-2027.webp",
+      "configuration": "src/data/templates/art-deco-2027.json",
+      "style": "deco"
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "category": "new-year",
+      "background": "/backgrounds/new-horizons.webp",
+      "configuration": "src/data/templates/new-horizons.json",
+      "style": "sunrise"
+    },
+    {
+      "id": "silver-celebration",
+      "name": "Silver Celebration",
+      "category": "new-year",
+      "background": "/backgrounds/silver-celebration.webp",
+      "configuration": "src/data/templates/silver-celebration.json",
+      "style": "firework"
+    },
+    {
+      "id": "african-celebration",
+      "name": "African Celebration",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/african-celebration.webp",
+      "configuration": "src/data/templates/african-celebration.json",
+      "style": "textile"
+    },
+    {
+      "id": "winter-wishes",
+      "name": "Winter Wishes",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/winter-wishes.webp",
+      "configuration": "src/data/templates/winter-wishes.json",
+      "style": "snow"
+    },
+    {
+      "id": "velvet-season",
+      "name": "Velvet Season",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/velvet-season.webp",
+      "configuration": "src/data/templates/velvet-season.json",
+      "style": "ribbon"
+    },
+    {
+      "id": "olive-and-gold",
+      "name": "Olive and Gold",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/olive-and-gold.webp",
+      "configuration": "src/data/templates/olive-and-gold.json",
+      "style": "botanical"
+    },
+    {
+      "id": "festive-geometry",
+      "name": "Festive Geometry",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/festive-geometry.webp",
+      "configuration": "src/data/templates/festive-geometry.json",
+      "style": "geo"
+    },
+    {
+      "id": "candlelight",
+      "name": "Candlelight",
+      "category": "seasons-greetings",
+      "background": "/backgrounds/candlelight.webp",
+      "configuration": "src/data/templates/candlelight.json",
+      "style": "lantern"
+    },
+    {
+      "id": "with-gratitude",
+      "name": "With Gratitude",
+      "category": "customer-appreciation",
+      "background": "/backgrounds/with-gratitude.webp",
+      "configuration": "src/data/templates/with-gratitude.json",
+      "style": "floral"
+    },
+    {
+      "id": "thank-you-kindly",
+      "name": "Thank You Kindly",
+      "category": "customer-appreciation",
+      "background": "/backgrounds/thank-you-kindly.webp",
+      "configuration": "src/data/templates/thank-you-kindly.json",
+      "style": "stationery"
+    },
+    {
+      "id": "you-make-us-better",
+      "name": "You Make Us Better",
+      "category": "customer-appreciation",
+      "background": "/backgrounds/you-make-us-better.webp",
+      "configuration": "src/data/templates/you-make-us-better.json",
+      "style": "ribbon"
+    },
+    {
+      "id": "fresh-start",
+      "name": "Fresh Start",
+      "category": "new-month",
+      "background": "/backgrounds/fresh-start.webp",
+      "configuration": "src/data/templates/fresh-start.json",
+      "style": "sunrise"
+    },
+    {
+      "id": "blooming-month",
+      "name": "Blooming Month",
+      "category": "new-month",
+      "background": "/backgrounds/blooming-month.webp",
+      "configuration": "src/data/templates/blooming-month.json",
+      "style": "floral"
+    },
+    {
+      "id": "bright-days-ahead",
+      "name": "Bright Days Ahead",
+      "category": "new-month",
+      "background": "/backgrounds/bright-days-ahead.webp",
+      "configuration": "src/data/templates/bright-days-ahead.json",
+      "style": "geo"
+    }
+  ]
+}

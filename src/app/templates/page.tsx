@@ -1,3 +1,4 @@
+import { parseCategory } from "@/lib/templates/categories";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -8,16 +9,13 @@ import { templates } from "@/data/templates";
 import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata(
   "Greeting card templates",
-  "Browse original Christmas and New Year greeting cards. Personalise a design with your business branding and download it free.",
+  "Browse 30 original greeting cards for Christmas, New Year, seasonal wishes, customer appreciation and a happy new month. Personalise a design with your business branding and download it free.",
   "/templates",
 );
 type Query = Promise<{ category?: string; q?: string }>;
 async function Gallery({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
-  const category =
-    query.category === "christmas" || query.category === "new-year"
-      ? query.category
-      : "all";
+  const category = parseCategory(query.category);
   return (
     <TemplateGallery
       key={`${category}:${query.q ?? ""}`}

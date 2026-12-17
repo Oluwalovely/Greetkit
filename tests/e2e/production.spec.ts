@@ -11,7 +11,7 @@ test("crawler files, social image and brand icons are served correctly", async (
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   const xml = await sitemap.text();
-  expect(xml.match(/<loc>/g)).toHaveLength(5);
+  expect(xml.match(/<loc>/g)).toHaveLength(32);
   expect(xml).toContain("https://greetkit.vercel.app/editor/midnight-2027");
   expect(xml).not.toContain("/privacy");
   const social = await request.get("/social/greetkit-og.png");
@@ -36,7 +36,7 @@ test("featured cards, FAQ, footer and page-specific sharing metadata", async ({
     ),
   ).toBeVisible();
   await expect(page.locator("#featured-templates .template-card")).toHaveCount(
-    3,
+    6,
   );
   expect(await page.locator("details").count()).toBe(7);
   const question = page.locator("details").first();
@@ -93,21 +93,21 @@ test("category URLs survive reload and browser history; missing previews remain 
   page,
 }) => {
   await page.goto("/templates?category=new-year");
-  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card")).toHaveCount(8);
   await page.getByRole("button", { name: "Christmas", exact: false }).click();
-  await expect(page.locator(".template-card")).toHaveCount(2);
+  await expect(page.locator(".template-card")).toHaveCount(10);
   await page.reload();
-  await expect(page.locator(".template-card")).toHaveCount(2);
+  await expect(page.locator(".template-card")).toHaveCount(10);
   await page.getByRole("button", { name: "All templates" }).click();
-  await expect(page.locator(".template-card")).toHaveCount(3);
+  await expect(page.locator(".template-card")).toHaveCount(30);
   await page.goBack();
-  await expect(page.locator(".template-card")).toHaveCount(2);
+  await expect(page.locator(".template-card")).toHaveCount(10);
   await page.goForward();
-  await expect(page.locator(".template-card")).toHaveCount(3);
+  await expect(page.locator(".template-card")).toHaveCount(30);
   await page.getByRole("searchbox").fill("NEW-YEAR");
-  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card")).toHaveCount(8);
   await page.reload();
-  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card")).toHaveCount(8);
   await page.route("**/_next/image?**", (route) => route.abort());
   await page.goto("/templates?category=christmas");
   await expect(page.locator(".preview-unavailable").first()).toBeVisible();
@@ -128,7 +128,7 @@ test("gallery cards are rendered in the server response, including a no-JavaScri
   const response = await request.get("/templates");
   expect(response.ok()).toBe(true);
   const html = await response.text();
-  expect(html.match(/<article class="template-card"/g)).toHaveLength(3);
+  expect(html.match(/<article class="template-card"/g)).toHaveLength(30);
   for (const id of ["emerald-christmas", "white-christmas", "midnight-2027"])
     expect(html).toContain(`href="/editor/${id}"`);
   expect(html).toContain(

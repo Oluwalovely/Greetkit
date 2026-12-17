@@ -2300,3 +2300,25 @@ p {
     flex-wrap: wrap;
   }
 }
+
+/* Five occasion filters wrap without squeezing mobile touch targets. */
+@media (max-width: 1000px) {
+  .editor-template-list {
+    min-width: 0;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .editor-template-list a,
+  .back-to-templates {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 760px) {
+  .category-list,
+  .occasion-links {
+    flex-wrap: wrap;
+  }
+  .category-list button {
+    min-height: 44px;
+  }
+}

@@ -15,7 +15,8 @@ import { TemplateCard } from "@/components/template-card";
 import { FAQ } from "@/components/faq";
 import { SITE_DESCRIPTION } from "@/lib/site";
 import { previewSource } from "@/lib/templates/preview";
-import { templates } from "@/data/templates";
+import { categories } from "@/lib/templates/categories";
+import { templates, featuredTemplates } from "@/data/templates";
 export default function Home() {
   return (
     <>
@@ -100,28 +101,22 @@ export default function Home() {
           <h2>A little thought goes a long way.</h2>
           <p>Find the right design for your next good wish.</p>
           <div className="occasion-links">
-            <Link href="/templates?category=christmas">
-              Christmas{" "}
-              <span>
-                {
-                  templates.filter((item) => item.category === "christmas")
-                    .length
-                }{" "}
-                designs
-              </span>
-              <ArrowRight size={18} />
-            </Link>
-            <Link href="/templates?category=new-year">
-              New Year{" "}
-              <span>
-                {
-                  templates.filter((item) => item.category === "new-year")
-                    .length
-                }{" "}
-                design
-              </span>
-              <ArrowRight size={18} />
-            </Link>
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/templates?category=${category.id}`}
+              >
+                {category.name}
+                <span>
+                  {
+                    templates.filter((item) => item.category === category.id)
+                      .length
+                  }{" "}
+                  designs
+                </span>
+                <ArrowRight size={18} />
+              </Link>
+            ))}
             <Link href="/templates">
               View all templates <ArrowRight size={18} />
             </Link>
@@ -137,14 +132,16 @@ export default function Home() {
               <h2 id="featured-heading">
                 A thoughtful start. A personal finish.
               </h2>
-              <p>Three original designs, ready for your business.</p>
+              <p>
+                A few favourites from our collection, ready for your business.
+              </p>
             </div>
             <Link href="/templates">
               Explore templates <ArrowRight size={17} />
             </Link>
           </div>
           <div className="template-grid">
-            {templates.map((template) => (
+            {featuredTemplates.map((template) => (
               <TemplateCard
                 key={template.id}
                 template={template}
@@ -159,7 +156,7 @@ export default function Home() {
             <div>
               <Layers />
               <h3>Choose a design</h3>
-              <p>Start with an original Christmas or New Year greeting.</p>
+              <p>Find an original design for the occasion.</p>
             </div>
             <div>
               <Palette />

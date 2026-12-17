@@ -40,7 +40,12 @@ try {
     await sharp(png)
       .webp({ quality: 94, effort: 6 })
       .toFile(`public/previews/${template.id}.webp`);
-    cards.push(png.toString("base64"));
+    if (
+      ["emerald-christmas", "midnight-2027", "white-christmas"].includes(
+        template.id,
+      )
+    )
+      cards.push(png.toString("base64"));
     console.log(`Generated editor preview: ${template.id}`);
     await context.close();
   }
