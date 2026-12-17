@@ -33,11 +33,16 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
   const level = page.getByLabel("Preview zoom level");
   await expect(level).toHaveText("100%");
   if (info.project.name !== "desktop") {
-    await viewport.tap();
-    await viewport.tap();
+    // Resolve the target once: repeated locator actionability checks can delay
+    // the second tap beyond the gesture window under full-suite CPU load.
+    const bounds = (await viewport.boundingBox())!;
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
     await expect(level).toHaveText("200%");
-    await viewport.tap();
-    await viewport.tap();
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
     await expect(level).toHaveText("100%");
   } else {
     await viewport.dblclick();
@@ -45,7 +50,10 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
     await viewport.dblclick();
     await expect(level).toHaveText("100%");
   }
-  if (info.project.name === "mobile" || info.project.name === "android-chrome") {
+  if (
+    info.project.name === "mobile" ||
+    info.project.name === "android-chrome"
+  ) {
     const cdp = await context.newCDPSession(page);
     const box = (await viewport.boundingBox())!;
     const x = box.x + box.width / 2,
