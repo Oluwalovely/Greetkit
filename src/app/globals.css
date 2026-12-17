@@ -2337,19 +2337,28 @@ p {
   }
   .mobile-preview-action {
     display: flex;
-    justify-content: flex-end;
-    padding: 8px 16px 0;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+  .mobile-live-preview {
+    width: 104px;
+    height: 104px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid var(--line);
   }
   .mobile-preview-action .button {
     min-height: 44px;
   }
   #editor-control-panel {
-    scroll-margin-top: 150px;
+    scroll-margin-top: 220px;
   }
   .editor-panel input,
   .editor-panel textarea,
   .editor-panel select {
-    scroll-margin-top: 155px;
+    scroll-margin-top: 220px;
     scroll-margin-bottom: 24px;
   }
   .canvas-toolbar {

@@ -101,6 +101,7 @@ function EditorSession({
   const [download, setDownload] = useState<{ url: string; filename: string }>();
   const [preview, setPreview] = useState("");
   const engine = useRef<CardEngine | null>(null);
+  const livePreview = useRef<HTMLCanvasElement>(null);
   const exportDialog = useRef<HTMLDialogElement>(null);
   const previewDialog = useRef<HTMLDialogElement>(null);
   const previewTrigger = useRef<HTMLElement | null>(null);
@@ -114,6 +115,37 @@ function EditorSession({
     setReady(Boolean(value));
   }, []);
   const onIssues = useCallback((value: CanvasIssue[]) => setIssues(value), []);
+
+  useEffect(() => {
+    const source = engine.current;
+    const target = livePreview.current;
+    if (!ready || !source || !target) return;
+    const context = target.getContext("2d");
+    const mobile = window.matchMedia("(max-width: 760px)");
+    let drawing = false;
+    const draw = () => {
+      if (!mobile.matches || !context || drawing) return;
+      // Use the export renderer at miniature resolution, without selection UI.
+      // Its render event is synchronous; guard it to avoid recursive snapshots.
+      drawing = true;
+      try {
+        const snapshot = source.canvas.toCanvasElement(
+          target.width / template.width,
+        );
+        context.clearRect(0, 0, target.width, target.height);
+        context.drawImage(snapshot, 0, 0, target.width, target.height);
+      } finally {
+        drawing = false;
+      }
+    };
+    const unsubscribe = source.canvas.on("after:render", draw);
+    mobile.addEventListener("change", draw);
+    draw();
+    return () => {
+      unsubscribe();
+      mobile.removeEventListener("change", draw);
+    };
+  }, [ready, template.width]);
 
   const persist = useCallback((draft: CardDraft) => {
     writer.current?.schedule(draft);
@@ -408,6 +440,14 @@ function EditorSession({
         <aside className="editor-panel" aria-label="Personalization controls">
           <div className="editor-controls-header">
             <div className="mobile-preview-action">
+              <canvas
+                ref={livePreview}
+                width={312}
+                height={312}
+                className="mobile-live-preview"
+                role="img"
+                aria-label="Live preview of your greeting card"
+              />
               <button
                 className="button"
                 disabled={!ready || exporting || issues.length > 0}

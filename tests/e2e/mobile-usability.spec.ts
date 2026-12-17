@@ -1,5 +1,41 @@
 import { test, expect } from "@playwright/test";
 
+test("live miniature stays visible at message and contact and reflects edits", async ({
+  page,
+}) => {
+  await page.goto("/editor/emerald-christmas");
+  await expect(
+    page.getByRole("button", { name: "Export", exact: true }),
+  ).toBeEnabled();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const miniature = page.locator(".mobile-live-preview");
+    const message = page.getByRole("textbox", {
+      name: "Greeting message",
+      exact: true,
+    });
+    await message.fill(`Live greeting at ${width}`);
+    await expect(miniature).toBeInViewport();
+    const before = await miniature.evaluate((canvas: HTMLCanvasElement) =>
+      canvas.toDataURL(),
+    );
+    const contact = page.getByRole("textbox", {
+      name: "Website or contact",
+      exact: true,
+    });
+    await contact.fill(`hello-${width}@example.com`);
+    await expect(miniature).toBeInViewport();
+    await expect
+      .poll(() =>
+        miniature.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()),
+      )
+      .not.toBe(before);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
 test("mobile preview stays reachable while editing and shows the latest text", async ({
   page,
 }) => {
