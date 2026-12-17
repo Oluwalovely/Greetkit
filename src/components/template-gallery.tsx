@@ -84,7 +84,11 @@ export function TemplateGallery({
               name="category"
               value={id}
               key={id}
-              onClick={() => filter(id, query)}
+              onClick={() => {
+                filter(id, query);
+                if (window.matchMedia("(max-width: 760px)").matches)
+                  window.scrollTo({ top: 0, behavior: "instant" });
+              }}
               aria-pressed={category === id}
             >
               <Icon size={20} aria-hidden="true" />

@@ -103,6 +103,8 @@ function EditorSession({
   const engine = useRef<CardEngine | null>(null);
   const exportDialog = useRef<HTMLDialogElement>(null);
   const previewDialog = useRef<HTMLDialogElement>(null);
+  const previewTrigger = useRef<HTMLElement | null>(null);
+  const previewScroll = useRef({ x: 0, y: 0 });
   const writer = useRef<DraftWriter | null>(null);
   const urls = useRef<{ preview?: string; download?: string }>({});
   const past = useStore(store, (state) => state.past.length);
@@ -202,6 +204,13 @@ function EditorSession({
 
   async function exportCard(isPreview = false) {
     if (!engine.current) return;
+    if (isPreview) {
+      previewScroll.current = { x: window.scrollX, y: window.scrollY };
+      previewTrigger.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+    }
     setExporting(true);
     try {
       const blob = await engine.current.export(isPreview ? "png" : format);
@@ -397,47 +406,64 @@ function EditorSession({
           )}
         </section>
         <aside className="editor-panel" aria-label="Personalization controls">
-          <div
-            className="control-tabs"
-            role="tablist"
-            aria-label="Card controls"
-          >
-            {(
-              [
-                { id: "content", label: "Content", icon: Pencil },
-                { id: "style", label: "Style", icon: Palette },
-                { id: "position", label: "Position", icon: Move },
-                { id: "logo", label: "Logo", icon: ImagePlus },
-              ] as const
-            ).map(({ id, label, icon: Icon }, index) => (
+          <div className="editor-controls-header">
+            <div className="mobile-preview-action">
               <button
-                id={`tab-${id}`}
-                key={id}
-                role="tab"
-                aria-selected={tab === id}
-                aria-controls="editor-control-panel"
-                tabIndex={tab === id ? 0 : -1}
-                onClick={() => setTab(id)}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-                    event.preventDefault();
-                    const tabs: ControlTab[] = [
-                      "content",
-                      "style",
-                      "position",
-                      "logo",
-                    ];
-                    const next =
-                      tabs[(index + (event.key === "ArrowRight" ? 1 : 3)) % 4];
-                    setTab(next);
-                    document.getElementById(`tab-${next}`)?.focus();
-                  }
-                }}
+                className="button"
+                disabled={!ready || exporting || issues.length > 0}
+                onClick={() => void exportCard(true)}
               >
-                <Icon size={21} />
-                <span>{label}</span>
+                <Eye size={17} />
+                Preview card
               </button>
-            ))}
+            </div>
+            <div
+              className="control-tabs"
+              role="tablist"
+              aria-label="Card controls"
+            >
+              {(
+                [
+                  { id: "content", label: "Content", icon: Pencil },
+                  { id: "style", label: "Style", icon: Palette },
+                  { id: "position", label: "Position", icon: Move },
+                  { id: "logo", label: "Logo", icon: ImagePlus },
+                ] as const
+              ).map(({ id, label, icon: Icon }, index) => (
+                <button
+                  id={`tab-${id}`}
+                  key={id}
+                  role="tab"
+                  aria-selected={tab === id}
+                  aria-controls="editor-control-panel"
+                  tabIndex={tab === id ? 0 : -1}
+                  onClick={() => setTab(id)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "ArrowRight" ||
+                      event.key === "ArrowLeft"
+                    ) {
+                      event.preventDefault();
+                      const tabs: ControlTab[] = [
+                        "content",
+                        "style",
+                        "position",
+                        "logo",
+                      ];
+                      const next =
+                        tabs[
+                          (index + (event.key === "ArrowRight" ? 1 : 3)) % 4
+                        ];
+                      setTab(next);
+                      document.getElementById(`tab-${next}`)?.focus();
+                    }
+                  }}
+                >
+                  <Icon size={21} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
           </div>
           <div
             id="editor-control-panel"
@@ -527,6 +553,14 @@ function EditorSession({
       </dialog>
       <dialog
         ref={previewDialog}
+        onClose={() => {
+          previewTrigger.current?.focus({ preventScroll: true });
+          window.scrollTo({
+            left: previewScroll.current.x,
+            top: previewScroll.current.y,
+            behavior: "instant",
+          });
+        }}
         className="preview-dialog"
         aria-labelledby="preview-title"
       >

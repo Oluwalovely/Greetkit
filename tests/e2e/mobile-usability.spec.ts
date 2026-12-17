@@ -1,0 +1,75 @@
+import { test, expect } from "@playwright/test";
+
+test("mobile preview stays reachable while editing and shows the latest text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/editor/emerald-christmas");
+  await expect(
+    page.getByRole("button", { name: "Export", exact: true }),
+  ).toBeEnabled();
+  const message = page.getByRole("textbox", {
+    name: "Greeting message",
+    exact: true,
+  });
+  await message.fill("A fresh message from our team.");
+  await message.scrollIntoViewIfNeeded();
+  const action = page.getByRole("button", {
+    name: "Preview card",
+    exact: true,
+  });
+  await expect(action).toBeInViewport();
+  await action.click();
+  await expect(
+    page.getByRole("img", { name: "Full-resolution preview" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close preview" }).click();
+  await expect(message).toHaveValue("A fresh message from our team.");
+  await expect(message).toBeInViewport();
+  await expect(action).toBeFocused();
+});
+
+test("mobile occasion filters remain reachable far down the gallery", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/templates");
+  await page.locator(".template-card:visible").nth(15).scrollIntoViewIfNeeded();
+  const bar = page.locator(".category-list");
+  await expect(bar).toBeInViewport();
+  const filter = page.getByRole("button", { name: "Happy New Month" });
+  await filter.scrollIntoViewIfNeeded();
+  await filter.click();
+  await expect(page.locator(".template-card:visible")).toHaveCount(3);
+  await expect(page).toHaveURL(/category=new-month/);
+  await expect(page.locator(".template-card:visible").first()).toBeInViewport();
+});
+
+test("compact mobile toolbar targets are at least 44px without page overflow", async ({
+  page,
+}) => {
+  await page.goto("/editor/emerald-christmas");
+  await expect(
+    page.getByRole("button", { name: "Export", exact: true }),
+  ).toBeEnabled();
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const name of ["Bold", "Italic"]) {
+      const button = page
+        .locator(".canvas-toolbar")
+        .getByRole("button", { name, exact: true });
+      const box = await button.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      const old = await button.getAttribute("aria-pressed");
+      await button.click();
+      await expect(button).toHaveAttribute(
+        "aria-pressed",
+        old === "true" ? "false" : "true",
+      );
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
