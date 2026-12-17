@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { templates } from "@/data/templates";
 
 const questions = [
   {
     question: "Is GreetKit free to use?",
     answer: (
       <>
-        Yes. All three V1 templates are free to personalise and download, with
-        no watermark or payment details required.
+        Yes. All {templates.length} templates are free to personalise and
+        download, with no watermark or payment details required.
       </>
     ),
   },

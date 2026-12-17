@@ -50,7 +50,7 @@ export default function Home() {
           </div>
           <div
             className="hero-cards"
-            aria-label="Explore our three greeting card designs"
+            aria-label={`Explore featured designs from our ${templates.length}-template library`}
           >
             {templates.slice(0, 3).map((template, index) => (
               <Link

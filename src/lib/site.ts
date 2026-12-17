@@ -7,7 +7,7 @@ export const SOCIAL_IMAGE = {
   url: "/social/greetkit-og.png",
   width: 1200,
   height: 630,
-  alt: "GreetKit — Good wishes. Great impressions. Three original business greeting cards.",
+  alt: "GreetKit — Good wishes. Great impressions. Featured designs from our 30-template business greeting card library.",
 };
 
 export function pageMetadata(

@@ -1,6 +1,6 @@
 # GreetKit V1
 
-A professional greeting card generator for businesses. Choose one of three original seasonal designs, personalize every greeting and branding field, add a logo, and download a 1080 × 1080 PNG or JPEG. No account or server upload is required.
+A professional greeting card generator for businesses. Choose from 30 original designs across Christmas, New Year, Season’s Greetings, Customer Appreciation and Happy New Month. Personalize every greeting and branding field, add a logo, and download a 1080 × 1080 PNG or JPEG. No account or server upload is required.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Open http://localhost:3000. For a production server, run `npm run build` followe
 - `/templates`: server-rendered cards with client search, URL-synchronised category filters, history navigation, and loading/empty/error states.
 - `/editor/[templateId]`: responsive editor; unknown IDs display a helpful not-found page.
 - `/privacy`, `/terms`: current data-handling and service notices. Owner-review details are explicit; these pages remain noindex until approved.
-- `/sitemap.xml`, `/robots.txt`: public discovery for the homepage, gallery and three editors. Canonical and sharing metadata use `src/lib/site.ts`.
+- `/sitemap.xml`, `/robots.txt`: public discovery for the homepage, gallery and all 30 editors. Canonical and sharing metadata use `src/lib/site.ts`.
 
 ## Editor
 
@@ -57,12 +57,12 @@ Export awaits the current rendering work and font readiness, then creates a 1080
 
 UI fonts (Inter and Plus Jakarta Sans) use local Latin subsets from Fontsource. Cards retain the supplied Georgia/Arial choices with installed browser fallbacks, so card glyphs can vary between platforms. No remote font requests or third-party card templates are used. Fabric loads dynamically inside the editor, while gallery cards render on the server through a small filtering island. Next.js partial prerendering streams query-dependent gallery content with a loading shell. JavaScript is required for filtering and the Fabric editor; a noscript notice explains this. The existing Next.js/Tailwind configuration is preserved.
 
-## Add a fourth template
+## Add another template
 
 1. Put an original, text-free 1080 × 1080 WebP background in `public/backgrounds/` and a matching illustrated preview in `public/thumbnails/`.
-2. Copy a JSON in `src/data/templates/`, assign a unique lowercase ID/name and asset paths, and adjust its text/image elements. Use the existing `christmas` or `new-year` category. Each element needs a unique ID; use centre coordinates, explicit box dimensions, and sensible preferred/minimum font sizes. Keep the logo initially hidden.
+2. Copy a JSON in `src/data/templates/`, assign a unique lowercase ID/name and asset paths, and adjust its text/image elements. Use an existing category: `christmas`, `new-year`, `seasons-greetings`, `customer-appreciation` or `new-month`. Each element needs a unique ID; use centre coordinates, explicit box dimensions, and sensible preferred/minimum font sizes. Keep the logo initially hidden.
 3. Import that JSON and add it to the registry array in `src/data/templates/index.ts`. Validation catches unsupported values immediately. The gallery, route generation, editor design switcher, draft storage, renderer, and exports all use the registry. No template-specific React component is needed. New occasions require extending the category schema and gallery filter configuration as well.
-4. With the app running locally, run `npm run generate:assets` to create real default-scene previews in `public/previews` and refresh the social image/icons. The command uses installed Chrome, Playwright and Next.js's included Sharp; `GREETKIT_URL` can point to another running local server. Original backgrounds/thumbnails are never overwritten. Regenerate after changing template text, fonts, geometry, or rendering. The hero composition remains limited to the first three registry entries; featured cards use the collection.
+4. With the app running locally, run `npm run generate:assets` to create real default-scene previews in `public/previews` and refresh the social image/icons. The command uses installed Chrome, Playwright and Next.js's included Sharp; `GREETKIT_URL` can point to another running local server. Original backgrounds/thumbnails are never overwritten. Regenerate after changing template text, fonts, geometry, or rendering. The hero retains its original card selection; the six featured cards are curated in `src/data/templates/index.ts`.
 5. Run checks below, open the new editor, and inspect default fitting and exports.
 
 ## Validation
