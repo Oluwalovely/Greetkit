@@ -26,6 +26,19 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
   const level = page.getByLabel("Preview zoom level");
   await expect(level).toHaveText("100%");
   if (info.project.name === "mobile") {
+    await viewport.tap();
+    await viewport.tap();
+    await expect(level).toHaveText("200%");
+    await viewport.tap();
+    await viewport.tap();
+    await expect(level).toHaveText("100%");
+  } else {
+    await viewport.dblclick();
+    await expect(level).toHaveText("200%");
+    await viewport.dblclick();
+    await expect(level).toHaveText("100%");
+  }
+  if (info.project.name === "mobile") {
     const cdp = await context.newCDPSession(page);
     const box = (await viewport.boundingBox())!;
     const x = box.x + box.width / 2,
@@ -50,6 +63,7 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
       touchPoints: [],
     });
     await expect(level).not.toHaveText("100%");
+    const zoomAfterPinch = (await level.textContent())!;
     const image = page.getByRole("img", { name: "Full-resolution preview" });
     const before = await image.getAttribute("style");
     await cdp.send("Input.dispatchTouchEvent", {
@@ -65,6 +79,7 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
       touchPoints: [],
     });
     await expect(image).not.toHaveAttribute("style", before!);
+    await expect(level).toHaveText(zoomAfterPinch);
     await cdp.detach();
   }
   await page.getByRole("button", { name: "Reset zoom", exact: true }).click();

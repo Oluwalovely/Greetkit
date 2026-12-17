@@ -12,6 +12,8 @@ export function ZoomablePreview({ src }: { src: string }) {
   const host = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const current = useRef(initial);
+  const tap = useRef<{ id: number; point: Point; time: number } | null>(null);
+  const lastTap = useRef<{ point: Point; time: number } | null>(null);
   const start = useRef({ view: initial, center: { x: 0, y: 0 }, distance: 0 });
   const [view, setView] = useState(initial);
   function apply(next: View) {
@@ -50,8 +52,20 @@ export function ZoomablePreview({ src }: { src: string }) {
     if (pointers.current.delete(event.pointerId)) rebase();
   }
   function zoom(scale: number) {
+    tap.current = null;
+    lastTap.current = null;
     apply({ ...current.current, scale });
     rebase();
+  }
+  function toggleZoom(at: Point) {
+    const v = current.current;
+    if (v.scale > 1) apply(initial);
+    else
+      apply({
+        scale: 2,
+        x: at.x - (at.x - v.x) * 2,
+        y: at.y - (at.y - v.y) * 2,
+      });
   }
   return (
     <>
@@ -64,13 +78,35 @@ export function ZoomablePreview({ src }: { src: string }) {
         onPointerDown={(event) => {
           if (event.button !== 0 || pointers.current.size >= 2) return;
           event.preventDefault();
-          pointers.current.set(event.pointerId, point(event));
+          const at = point(event);
+          // Only short, nearby, single-pointer taps qualify. Pinch/pan gestures
+          // invalidate the sequence so their release cannot toggle the zoom.
+          if (pointers.current.size === 0)
+            tap.current = {
+              id: event.pointerId,
+              point: at,
+              time: performance.now(),
+            };
+          else {
+            tap.current = null;
+            lastTap.current = null;
+          }
+          pointers.current.set(event.pointerId, at);
           event.currentTarget.setPointerCapture(event.pointerId);
           rebase();
         }}
         onPointerMove={(event) => {
           if (!pointers.current.has(event.pointerId)) return;
-          pointers.current.set(event.pointerId, point(event));
+          const at = point(event);
+          if (
+            tap.current &&
+            Math.hypot(at.x - tap.current.point.x, at.y - tap.current.point.y) >
+              10
+          ) {
+            tap.current = null;
+            lastTap.current = null;
+          }
+          pointers.current.set(event.pointerId, at);
           const next = geometry();
           const origin = start.current;
           const scale =
@@ -90,9 +126,41 @@ export function ZoomablePreview({ src }: { src: string }) {
             y: next.center.y - (origin.center.y - origin.view.y) * ratio,
           });
         }}
-        onPointerUp={end}
-        onPointerCancel={end}
-        onLostPointerCapture={end}
+        onPointerUp={(event) => {
+          const candidate = tap.current;
+          const now = performance.now();
+          if (
+            candidate?.id === event.pointerId &&
+            now - candidate.time <= 300
+          ) {
+            const previous = lastTap.current;
+            if (
+              previous &&
+              now - previous.time <= 350 &&
+              Math.hypot(
+                candidate.point.x - previous.point.x,
+                candidate.point.y - previous.point.y,
+              ) <= 28
+            ) {
+              toggleZoom(candidate.point);
+              lastTap.current = null;
+            } else lastTap.current = { point: candidate.point, time: now };
+          } else lastTap.current = null;
+          tap.current = null;
+          end(event);
+        }}
+        onPointerCancel={(event) => {
+          tap.current = null;
+          lastTap.current = null;
+          end(event);
+        }}
+        onLostPointerCapture={(event) => {
+          if (pointers.current.has(event.pointerId)) {
+            tap.current = null;
+            lastTap.current = null;
+            end(event);
+          }
+        }}
         onKeyDown={(event) => {
           if (event.key === "+" || event.key === "=") {
             event.preventDefault();
@@ -102,6 +170,8 @@ export function ZoomablePreview({ src }: { src: string }) {
             zoom(current.current.scale - 0.5);
           } else if (event.key === "0") {
             event.preventDefault();
+            tap.current = null;
+            lastTap.current = null;
             apply(initial);
           } else if (
             ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
@@ -169,6 +239,8 @@ export function ZoomablePreview({ src }: { src: string }) {
         <button
           className="button"
           onClick={() => {
+            tap.current = null;
+            lastTap.current = null;
             apply(initial);
             rebase();
           }}
@@ -178,7 +250,7 @@ export function ZoomablePreview({ src }: { src: string }) {
         </button>
       </div>
       <p className="preview-gesture-hint">
-        Pinch to zoom, then drag to move. You can also use the zoom buttons.
+        Pinch or double-tap to zoom, then drag to move. Double-tap again to fit.
       </p>
     </>
   );
