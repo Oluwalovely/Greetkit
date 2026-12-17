@@ -137,8 +137,8 @@ for (const id of [
         Array.from(new Uint8Array(await (await fetch(url!)).arrayBuffer())),
       preview,
     );
-    await page.getByRole("button", { name: "Export", exact: true }).click();
     for (const format of ["png", "jpeg"] as const) {
+      await page.getByRole("button", { name: "Export", exact: true }).click();
       await page.getByLabel("Image format").selectOption(format);
       const pending = page.waitForEvent("download");
       await page
@@ -148,6 +148,12 @@ for (const id of [
         })
         .click();
       const download = await pending;
+      await expect(
+        page.getByRole("dialog", { name: "Ready to make an impression?" }),
+      ).not.toBeVisible();
+      await expect(
+        page.getByRole("region", { name: "Download confirmation" }),
+      ).toContainText(`Your ${format.toUpperCase()} card is ready`);
       const filename = test.info().outputPath(download.suggestedFilename());
       await download.saveAs(filename);
       const bytes = await readFile(filename);
@@ -171,7 +177,9 @@ for (const id of [
       if (format === "png")
         expect(bytes.equals(Buffer.from(previewBytes))).toBe(true);
     }
-    await page.getByRole("button", { name: "Close export" }).click();
+    await page
+      .getByRole("button", { name: "Dismiss download confirmation" })
+      .click();
     // A different template must never inherit the current template's edits.
     const other =
       id === "white-christmas" ? "emerald-christmas" : "white-christmas";

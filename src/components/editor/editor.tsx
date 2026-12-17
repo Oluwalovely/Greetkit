@@ -99,7 +99,11 @@ function EditorSession({
   const [warning, setWarning] = useState(initialWarning);
   const [exporting, setExporting] = useState(false);
   const [format, setFormat] = useState<"png" | "jpeg">("png");
-  const [download, setDownload] = useState<{ url: string; filename: string }>();
+  const [download, setDownload] = useState<{
+    url: string;
+    filename: string;
+    format: "png" | "jpeg";
+  }>();
   const [preview, setPreview] = useState("");
   const engine = useRef<CardEngine | null>(null);
   const livePreview = useRef<HTMLCanvasElement>(null);
@@ -258,13 +262,14 @@ function EditorSession({
         previewDialog.current?.showModal();
       } else {
         const filename = `greetkit-${template.id}-1080x1080.${format === "jpeg" ? "jpg" : "png"}`;
-        setDownload({ url, filename });
         const anchor = document.createElement("a");
         anchor.href = url;
         anchor.download = filename;
         document.body.append(anchor);
         anchor.click();
         anchor.remove();
+        setDownload({ url, filename, format });
+        exportDialog.current?.close();
       }
     } catch (cause) {
       setWarning(
@@ -580,26 +585,44 @@ function EditorSession({
           <Download size={18} />
           {exporting ? "Preparing image…" : `Download ${format.toUpperCase()}`}
         </button>
-        {download && (
-          <div className="download-fallback" role="status">
-            <p>Your card is ready.</p>
-            <a href={download.url} download={download.filename}>
-              Download again
-            </a>
-            <span> · </span>
-            <a href={download.url} target="_blank" rel="noreferrer">
-              Open image
-            </a>
-            <p>
-              On mobile, open the image and use your browser’s Share or Save
-              Image action if the download doesn’t start.
-            </p>
-          </div>
-        )}
         <p className="dialog-note">
           No watermark. No account. Just your good wishes.
         </p>
       </dialog>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {download && (
+          <section
+            className="download-notice"
+            aria-label="Download confirmation"
+          >
+            <div className="download-notice-heading">
+              <strong>
+                <Check size={18} aria-hidden="true" />
+                Your {download.format.toUpperCase()} card is ready
+              </strong>
+              <button
+                className="icon-button"
+                aria-label="Dismiss download confirmation"
+                onClick={() => setDownload(undefined)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p>
+              Check your browser’s downloads, or open the image to save or
+              share.
+            </p>
+            <div className="download-notice-actions">
+              <a href={download.url} download={download.filename}>
+                Download again
+              </a>
+              <a href={download.url} target="_blank" rel="noreferrer">
+                Open image
+              </a>
+            </div>
+          </section>
+        )}
+      </div>
       <dialog
         ref={previewDialog}
         onClose={() => {

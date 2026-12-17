@@ -1235,18 +1235,52 @@ dialog::backdrop {
   margin: 20px 0 0;
   text-align: center;
 }
-.download-fallback {
-  margin-top: 18px;
+.download-notice {
+  position: fixed;
+  z-index: 100;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 32px));
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fdfcfa;
+  box-shadow: var(--shadow);
   font-size: 12px;
 }
-.download-fallback a {
+.download-notice-heading,
+.download-notice-heading strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.download-notice-heading {
+  justify-content: space-between;
+}
+.download-notice-heading .icon-button {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.download-notice-heading strong svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.download-notice p {
+  color: var(--muted);
+  margin: 4px 0;
+}
+.download-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.download-notice-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--primary);
   text-decoration: underline;
-}
-.download-fallback p:last-child {
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 10px;
 }
 .preview-dialog {
   width: min(650px, calc(100% - 24px));

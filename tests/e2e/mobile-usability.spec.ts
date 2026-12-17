@@ -54,10 +54,14 @@ test("mobile preview stays reachable while editing and shows the latest text", a
   await message.scrollIntoViewIfNeeded();
   for (const name of ["Open full-size card preview", "Preview card"]) {
     const action = page.getByRole("button", { name, exact: true });
-    await expect(action).toBeInViewport();
+    await expect(action).toBeInViewport({ ratio: 1 });
     const scroll = await page.evaluate(() => window.scrollY);
-    if (test.info().project.name !== "desktop") await action.tap();
-    else {
+    if (test.info().project.name !== "desktop") {
+      // The sticky button is already fully visible. Locator.tap() may scroll
+      // WebKit before dispatching input, which changes the position under test.
+      const box = (await action.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    } else {
       await action.focus();
       await page.keyboard.press("Enter");
     }
