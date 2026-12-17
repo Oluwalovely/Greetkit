@@ -2342,6 +2342,15 @@ p {
     gap: 12px;
     padding: 10px 16px;
   }
+  .mobile-live-preview-trigger {
+    display: flex;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: zoom-in;
+  }
   .mobile-live-preview {
     width: clamp(128px, 38vw, 160px);
     height: auto;

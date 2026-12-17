@@ -52,19 +52,31 @@ test("mobile preview stays reachable while editing and shows the latest text", a
   });
   await message.fill("A fresh message from our team.");
   await message.scrollIntoViewIfNeeded();
-  const action = page.getByRole("button", {
-    name: "Preview card",
-    exact: true,
-  });
-  await expect(action).toBeInViewport();
-  await action.click();
-  await expect(
-    page.getByRole("img", { name: "Full-resolution preview" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Close preview" }).click();
-  await expect(message).toHaveValue("A fresh message from our team.");
-  await expect(message).toBeInViewport();
-  await expect(action).toBeFocused();
+  for (const name of ["Open full-size card preview", "Preview card"]) {
+    const action = page.getByRole("button", { name, exact: true });
+    await expect(action).toBeInViewport();
+    const scroll = await page.evaluate(() => window.scrollY);
+    if (test.info().project.name === "mobile") await action.tap();
+    else {
+      await action.focus();
+      await page.keyboard.press("Enter");
+    }
+    const image = page.getByRole("img", { name: "Full-resolution preview" });
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() =>
+        image.evaluate((element: HTMLImageElement) => [
+          element.naturalWidth,
+          element.naturalHeight,
+        ]),
+      )
+      .toEqual([1080, 1080]);
+    await page.getByRole("button", { name: "Close preview" }).click();
+    await expect(message).toHaveValue("A fresh message from our team.");
+    await expect(message).toBeInViewport();
+    await expect(action).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
+  }
 });
 
 test("mobile occasion filters remain reachable far down the gallery", async ({

@@ -440,14 +440,21 @@ function EditorSession({
         <aside className="editor-panel" aria-label="Personalization controls">
           <div className="editor-controls-header">
             <div className="mobile-preview-action">
-              <canvas
-                ref={livePreview}
-                width={480}
-                height={480}
-                className="mobile-live-preview"
-                role="img"
-                aria-label="Live preview of your greeting card"
-              />
+              <button
+                className="mobile-live-preview-trigger"
+                aria-label="Open full-size card preview"
+                title="Open full-size card preview"
+                disabled={!ready || exporting || issues.length > 0}
+                onClick={() => void exportCard(true)}
+              >
+                <canvas
+                  ref={livePreview}
+                  width={480}
+                  height={480}
+                  className="mobile-live-preview"
+                  aria-hidden="true"
+                />
+              </button>
               <button
                 className="button"
                 disabled={!ready || exporting || issues.length > 0}
