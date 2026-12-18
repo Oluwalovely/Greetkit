@@ -13,8 +13,10 @@ test("official GK logo, icons and sharing assets match the approved masters", as
   ]) {
     const response = await request.get(url);
     expect(response.ok()).toBe(true);
-    expect(await response.text()).toBe(
-      await readFile(`${source}/${master}`, "utf8"),
+    // Git normalizes text assets on Linux deployments; preserve comparison of
+    // every SVG element while ignoring the Windows checkout's CRLF endings.
+    expect((await response.text()).replaceAll("\r\n", "\n")).toBe(
+      (await readFile(`${source}/${master}`, "utf8")).replaceAll("\r\n", "\n"),
     );
   }
   const favicon = await request.get("/favicon.ico");
