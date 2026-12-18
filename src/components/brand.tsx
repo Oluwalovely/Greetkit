@@ -1,10 +1,17 @@
 import Link from "next/link";
-import { Gift } from "lucide-react";
+import Image from "next/image";
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="GreetKit home">
-      <Gift aria-hidden="true" strokeWidth={1.8} />
-      <span>GreetKit</span>
+      <Image
+        className="brand-logo"
+        src="/brand/greetkit-logo.svg"
+        alt="GreetKit"
+        width={765}
+        height={214}
+        loading="eager"
+        unoptimized
+      />
     </Link>
   );
 }

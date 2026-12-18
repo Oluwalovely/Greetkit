@@ -159,10 +159,10 @@ a:hover {
   letter-spacing: -1px;
   white-space: nowrap;
 }
-.brand svg {
-  color: var(--primary);
-  width: 34px;
-  height: 34px;
+.brand .brand-logo {
+  display: block;
+  width: 6.5em;
+  height: auto;
 }
 .brand:hover {
   color: var(--ink);
@@ -482,10 +482,6 @@ a:hover {
   font-size: 21px;
   color: var(--ink);
 }
-.site-footer .brand svg {
-  width: 25px;
-  height: 25px;
-}
 .site-footer > span {
   margin-left: auto;
 }
@@ -732,10 +728,6 @@ a:hover {
 }
 .editor-header .brand {
   font-size: 26px;
-}
-.editor-header .brand svg {
-  width: 30px;
-  height: 30px;
 }
 .editor-divider {
   height: 30px;
@@ -1601,10 +1593,6 @@ dialog::backdrop {
     font-size: 24px;
     gap: 8px;
   }
-  .brand svg {
-    width: 29px;
-    height: 29px;
-  }
   .site-header nav {
     font-size: 12px;
     gap: 14px;
@@ -1821,10 +1809,6 @@ dialog::backdrop {
   }
   .editor-header .brand {
     font-size: 22px;
-  }
-  .editor-header .brand svg {
-    width: 26px;
-    height: 26px;
   }
   .editor-divider {
     display: none;

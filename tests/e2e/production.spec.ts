@@ -14,7 +14,7 @@ test("crawler files, social image and brand icons are served correctly", async (
   expect(xml.match(/<loc>/g)).toHaveLength(32);
   expect(xml).toContain("https://greetkit.vercel.app/editor/midnight-2027");
   expect(xml).not.toContain("/privacy");
-  const social = await request.get("/social/greetkit-og.png");
+  const social = await request.get("/social/greetkit-og-gk-v1.png");
   expect(social.ok()).toBe(true);
   const bytes = await social.body();
   expect(bytes.readUInt32BE(16)).toBe(1200);
@@ -56,7 +56,7 @@ test("featured cards, FAQ, footer and page-specific sharing metadata", async ({
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      "https://greetkit.vercel.app/social/greetkit-og.png",
+      "https://greetkit.vercel.app/social/greetkit-og-gk-v1.png",
     );
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
       "content",

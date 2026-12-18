@@ -32,10 +32,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=gk-v1", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg?v=gk-v1", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/apple-icon.png?v=gk-v1", sizes: "180x180" }],
   },
   referrer: "strict-origin-when-cross-origin",
 };

@@ -31,6 +31,8 @@ Drafts save automatically per template in IndexedDB, including the local image d
 
 ## Architecture
 
+The official GK logo masters, transparent exports and usage guide live in `branding/greetkit-logo-v1`. The shared brand component displays an outlined SVG wordmark, with fixed intrinsic dimensions to reserve its space. Run `npm run generate:brand` to publish those masters and rebuild the multi-size favicon, opaque Apple icon and 1200 × 630 Open Graph/Twitter image without touching template artwork. The social image uses a versioned URL; its previous URL remains available with the updated identity.
+
 ```text
 src/app/                    App Router pages, metadata, loading/not-found states
 src/components/             Landing, gallery, navigation
