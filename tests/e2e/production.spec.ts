@@ -14,6 +14,7 @@ test("crawler files, social image and brand icons are served correctly", async (
   expect(xml.match(/<loc>/g)).toHaveLength(32);
   expect(xml).toContain("https://greetkit.vercel.app/editor/midnight-2027");
   expect(xml).not.toContain("/privacy");
+  expect(xml).not.toContain("/licence");
   const social = await request.get("/social/greetkit-og-gk-v1.png");
   expect(social.ok()).toBe(true);
   const bytes = await social.body();
@@ -47,6 +48,7 @@ test("featured cards, FAQ, footer and page-specific sharing metadata", async ({
     "/templates",
     "/privacy",
     "/terms",
+    "/licence",
     "/editor/midnight-2027",
   ]) {
     await page.goto(route);
@@ -63,7 +65,7 @@ test("featured cards, FAQ, footer and page-specific sharing metadata", async ({
       "summary_large_image",
     );
     await expect(page.locator("h1")).toHaveCount(1);
-    if (route === "/privacy" || route === "/terms") {
+    if (["/privacy", "/terms", "/licence"].includes(route)) {
       await expect(page.locator("meta[name=robots]")).toHaveAttribute(
         "content",
         /noindex/,
@@ -305,4 +307,25 @@ test("non-square uploaded logos keep their proportions in the exported scene", a
   }, src);
   expect(bounds.width).toBeGreaterThanOrEqual(198);
   expect(bounds.width / bounds.height).toBeCloseTo(3, 1);
+});
+
+test("business FAQ, licence and terms agree on commercial use", async ({ page }) => {
+  await page.goto("/");
+  const faq = page.locator("#faq details").filter({ hasText: "for my business?" });
+  await faq.locator("summary").click();
+  await expect(faq).toContainText("paying clients");
+  await faq.getByRole("link", { name: "Commercial Usage Licence" }).click();
+  await expect(page).toHaveURL(/\/licence$/);
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Draft for owner review");
+  await expect(main).toContainText("All 30 covered templates");
+  await expect(main).toContainText("standalone backgrounds");
+  await main.getByRole("link", { name: "Terms of Use" }).click();
+  await expect(main).toContainText("All 30 templates");
+  await expect(main.locator('a[href="/licence"]')).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Footer navigation" })
+    .getByRole("link", { name: "Commercial Usage Licence" })
+    .click();
+  await expect(page).toHaveURL(/\/licence$/);
 });

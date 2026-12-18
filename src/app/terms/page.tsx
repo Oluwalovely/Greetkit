@@ -1,3 +1,4 @@
+import { templates } from "@/data/templates";
 import Link from "next/link";
 import { LegalLayout } from "@/components/legal-layout";
 import { pageMetadata } from "@/lib/site";
@@ -14,18 +15,17 @@ export default function TermsPage() {
       <aside className="legal-review">
         <h2>Details awaiting owner review</h2>
         <p>
-          The owner must confirm the legal operator and contact, the supplied
-          artwork’s commercial-use licence, applicable jurisdiction, and any
-          legally appropriate service terms. These details have not been
-          invented. Review this notice before commercial distribution.
+          The operator’s legal name, contact details and applicable jurisdiction
+          still need confirmation. The proposed licence for finished cards
+          awaits approval and confirmation of the operator’s artwork rights.
         </p>
       </aside>
       <section>
         <h2>The current service</h2>
         <p>
           GreetKit V1 lets you choose a greeting template, edit its text and
-          business branding, add a logo, and export a square PNG or JPEG. The
-          current three templates are free to edit and download, with no
+          business branding, add a logo, and export a square PNG or JPEG.
+          All {templates.length} templates are free to edit and download, with no
           registration, subscription, payment, or watermark.
         </p>
       </section>
@@ -42,17 +42,18 @@ export default function TermsPage() {
       <section>
         <h2>Template artwork and commercial use</h2>
         <p>
-          The supplied backgrounds are original AI-generated artwork from the
-          starter pack. No legal exclusivity or trademark clearance is promised.
-          The owner still needs to confirm the licence under which these
-          backgrounds may be commercially distributed in finished cards.
-          GreetKit’s business focus does not substitute for that confirmation or
-          the permissions needed for your uploaded content.
+          The draft{" "}
+          <Link href="/licence">Commercial Usage Licence</Link> forms part of
+          these draft terms. It would allow you to share and print personalised
+          cards for your business and create finished cards for paying clients.
+          It would prohibit resale or redistribution of standalone backgrounds
+          and editable templates. Commercial permission takes effect only when
+          the approved licence is published with an effective date.
         </p>
         <p>
-          No transfer of ownership of your uploaded logo or text is required by
-          the current editing workflow. This page makes no claim to grant rights
-          that the operator has not confirmed.
+          You retain your rights in your logos and text. The backgrounds were
+          created using ChatGPT and may resemble other designs. GreetKit does
+          not promise exclusivity or trademark clearance.
         </p>
       </section>
       <section>

@@ -66,11 +66,12 @@ const questions = [
     question: "Can I use my card for my business?",
     answer: (
       <>
-        GreetKit is built for business greetings. Use only logos and content you
-        have permission to share. The owner still needs to confirm the supplied
-        artwork’s commercial-use licence; see the{" "}
-        <Link href="/terms">Terms of Use</Link> before commercial distribution.
-        No exclusivity or trademark clearance is promised.
+        The proposed{" "}
+        <Link href="/licence">Commercial Usage Licence</Link> would let you
+        share and print personalised cards for your business and create cards
+        for paying clients. It would exclude selling or sharing templates and
+        backgrounds on their own. Please wait for the approved licence before
+        using a card commercially.
       </>
     ),
   },

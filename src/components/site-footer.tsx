@@ -14,6 +14,7 @@ export function SiteFooter() {
         <Link href="/#faq">FAQs</Link>
         <Link href="/privacy">Privacy Policy</Link>
         <Link href="/terms">Terms of Use</Link>
+        <Link href="/licence">Commercial Usage Licence</Link>
       </nav>
       <span>Made for your business.</span>
     </footer>
