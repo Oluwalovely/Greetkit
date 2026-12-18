@@ -2231,8 +2231,7 @@ p {
 .legal-page section {
   margin-block: 30px;
 }
-.legal-page section h2,
-.legal-review h2 {
+.legal-page section h2 {
   font: 600 19px/1.4 var(--font-heading);
   margin-bottom: 12px;
   letter-spacing: -0.02em;
@@ -2242,16 +2241,6 @@ p {
 }
 .legal-page p {
   line-height: 1.9;
-}
-.legal-review {
-  padding: 22px;
-  border: 1px solid #e6c98d;
-  background: #fff7e5;
-  border-radius: 8px;
-  color: #704a15;
-}
-.legal-review p {
-  font-size: 13px;
 }
 .gallery-loading {
   min-height: 70vh;
@@ -2328,9 +2317,6 @@ p {
   }
   .legal-page {
     padding-block: 35px 45px;
-  }
-  .legal-review {
-    padding: 18px;
   }
   .loading-previews {
     grid-template-columns: repeat(2, 1fr);

@@ -66,12 +66,10 @@ const questions = [
     question: "Can I use my card for my business?",
     answer: (
       <>
-        The proposed{" "}
-        <Link href="/licence">Commercial Usage Licence</Link> would let you
-        share and print personalised cards for your business and create cards
-        for paying clients. It would exclude selling or sharing templates and
-        backgrounds on their own. Please wait for the approved licence before
-        using a card commercially.
+        Yes. You can send personalised cards to customers, post them on social
+        media, print them and create cards for paying clients. You can’t sell
+        or share the templates or backgrounds on their own. See the{" "}
+        <Link href="/licence">Commercial Usage Licence</Link> for details.
       </>
     ),
   },

@@ -14,7 +14,7 @@ export function LegalLayout({
       <main id="main-content" tabIndex={-1} className="legal-page page-width">
         <h1>{title}</h1>
         <p className="legal-intro">
-          GreetKit V1 · Current service summary · Owner review pending
+          GreetKit · Updated <time dateTime="2026-12-18">18 December 2026</time>
         </p>
         {children}
       </main>

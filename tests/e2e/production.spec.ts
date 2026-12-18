@@ -70,7 +70,14 @@ test("featured cards, FAQ, footer and page-specific sharing metadata", async ({
         "content",
         /noindex/,
       );
-      await expect(page.locator(".legal-review")).toBeVisible();
+      const legal = page.getByRole("main");
+      await expect(legal.locator("time")).toBeVisible();
+      await expect(legal).not.toContainText(/owner review|proposed licence/i);
+      if (route === "/privacy") {
+        await expect(legal).toContainText("Clear saved drafts");
+        await expect(legal).toContainText("Vercel");
+        await expect(legal).toContainText("Nigeria Data Protection Commission");
+      }
     }
   }
   await page.goto("/");
@@ -313,11 +320,13 @@ test("business FAQ, licence and terms agree on commercial use", async ({ page })
   await page.goto("/");
   const faq = page.locator("#faq details").filter({ hasText: "for my business?" });
   await faq.locator("summary").click();
+  await expect(faq).toContainText("Yes. You can");
   await expect(faq).toContainText("paying clients");
   await faq.getByRole("link", { name: "Commercial Usage Licence" }).click();
   await expect(page).toHaveURL(/\/licence$/);
   const main = page.getByRole("main");
-  await expect(main).toContainText("Draft for owner review");
+  await expect(main).toContainText("worldwide, non-exclusive, royalty-free");
+  await expect(main).toContainText("Paid client work");
   await expect(main).toContainText("All 30 covered templates");
   await expect(main).toContainText("standalone backgrounds");
   await main.getByRole("link", { name: "Terms of Use" }).click();

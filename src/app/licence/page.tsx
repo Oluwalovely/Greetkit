@@ -46,59 +46,55 @@ const coveredDesigns = [
 export default function LicencePage() {
   return (
     <LegalLayout title="Commercial Usage Licence">
-      <aside className="legal-review">
-        <h2>Draft for owner review</h2>
-        <p>
-          This proposal takes effect only after the operator confirms the rights
-          to the artwork and publishes an approved version with an effective date.
-        </p>
-      </aside>
+      <p>
+        You can use personalised cards for yourself, your business and paying
+        clients. This licence applies from the date this version is published.
+      </p>
       <section>
-        <h2>What you can do with a finished card</h2>
+        <h2>Sharing and printing cards</h2>
         <p>
-          To the extent GreetKit holds the necessary rights, GreetKit grants you
-          a worldwide, non-exclusive, royalty-free licence to personalise the
-          designs listed below and use the finished cards for personal or
-          commercial purposes. A finished card is a PNG or JPEG you export with
-          your own message or branding, or a printed copy of that design.
+          GreetKit’s creator gives you a worldwide, non-exclusive, royalty-free
+          licence to personalise the designs below and use finished cards for
+          personal or commercial purposes. A finished card is a PNG or JPEG
+          with your own message or branding, or a print of that card.
         </p>
         <p>
-          You may email cards to customers, post them on social media, use them
-          in advertising and print them for distribution. You may give a printer
-          the finished file to make copies for you.
+          You can email cards to customers, post them on social media, use them
+          in adverts and send the finished files to a printer for distribution.
         </p>
       </section>
       <section>
-        <h2>Work for clients</h2>
+        <h2>Paid client work</h2>
         <p>
-          You may charge a client to create a personalised card and deliver the
-          finished file or printed copies. Your client may share, print and use
-          that card in their own business under the same conditions. You can give your
-          client a link to this licence when you deliver the card.
+          You can charge for creating personalised cards and deliver finished
+          files or prints to clients. Your clients can share, print and promote
+          their business with those cards under the same conditions.
         </p>
       </section>
       <section>
-        <h2>Restrictions on templates and backgrounds</h2>
+        <h2>What you can’t redistribute</h2>
         <p>
-          You may not sell, share or repackage the editable templates, template
-          files or standalone backgrounds, even for free. This includes removing
-          the text to offer a blank background or adding the artwork to another
-          template library. This licence gives no permission to use GreetKit’s
-          logo or suggest that GreetKit endorses you or your client.
+          Don’t sell, share or repackage editable templates, template files or
+          standalone backgrounds, even for free. For example, you can sell a
+          personalised New Year card to a client, but you can’t remove the
+          message and offer the background in a design pack.
+        </p>
+        <p>
+          This licence gives you no right to use GreetKit’s logo or suggest
+          that GreetKit endorses you or your client.
         </p>
       </section>
       <section>
-        <h2>Your content and the artwork</h2>
+        <h2>Rights in the artwork</h2>
         <p>
-          You keep your rights in the material you add. Make sure you have
-          permission to use each logo, message and other contribution for its
-          intended purpose, including any client work.
+          You keep your rights in the material you add. Only use logos, text
+          and other content you have permission to use for your intended purpose.
         </p>
         <p>
-          The backgrounds were created using ChatGPT. Others may receive similar
-          artwork. GreetKit does not guarantee exclusivity or trademark clearance.
-          This licence covers only rights GreetKit can grant and does not limit
-          rights you already have under applicable law.
+          The backgrounds were created using ChatGPT. Others may have similar
+          designs. Don’t claim exclusive rights to the artwork. GreetKit can’t
+          guarantee trademark clearance. This licence covers only rights the
+          creator can grant and preserves your rights under applicable law.
         </p>
       </section>
       <section>
