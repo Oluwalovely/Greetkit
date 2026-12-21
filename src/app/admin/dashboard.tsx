@@ -30,7 +30,7 @@ import {
 
 const tabs = [
   "Overview",
-  "Visitors",
+  "Traffic",
   "Templates",
   "Downloads",
   "Performance",
@@ -82,15 +82,15 @@ const day = (s: string) =>
 function Trend({ r }: { r: Report }) {
   return (
     <section className="gk-panel gk-wide">
-      <h2>Visits and downloads</h2>
+      <h2>Page views and downloads</h2>
       <p className="gk-key">
-        <span>Visits</span>
+        <span>Page views</span>
         <span>Downloads</span>
       </p>
-      {r.visits === 0 ? (
+      {r.views === 0 && !r.trend.some((d) => d.downloads) ? (
         <p className="gk-empty">
-          No consenting visits yet for this period. Activity will appear here as
-          it comes in.
+          No opted-in page views or downloads yet for this period. Activity will
+          appear here as it comes in.
         </p>
       ) : (
         <ResponsiveContainer width="100%" height={245}>
@@ -115,8 +115,8 @@ function Trend({ r }: { r: Report }) {
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
             <Tooltip labelFormatter={(s) => day(String(s))} />
             <Area
-              name="Visits"
-              dataKey="visits"
+              name="Page views"
+              dataKey="views"
               stroke="#6546db"
               fill="url(#gkFill)"
               strokeWidth={2.5}
@@ -136,10 +136,6 @@ function Trend({ r }: { r: Report }) {
     </section>
   );
 }
-function country(code: string) {
-  if (code === "ZZ") return "Unknown";
-  return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
-}
 export default function Dashboard({
   report: r,
   changeDays,
@@ -152,7 +148,7 @@ export default function Dashboard({
   logout: () => void;
 }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Overview");
-  const { rows, sum, downloads, conversion, occasions } = summarize(r);
+  const { rows, sum, downloads, occasions } = summarize(r);
   const errors = sum("render") + sum("failed") + sum("preview");
   const stages = ["home", "gallery", "editor", "edit"].map((key, i) => ({
     label: ["Homepage", "Gallery", "Editor", "Edited a card"][i],
@@ -160,18 +156,11 @@ export default function Dashboard({
   }));
   const overview = tab === "Overview";
   const metrics = [
-    ["Visits", fmt(r.visits)],
-    ["Cards edited", fmt(rows.reduce((s, t) => s + t.edits, 0))],
+    ["Page views", fmt(r.views)],
+    ["Editor opens", fmt(sum("opens"))],
+    ["Edit starts", fmt(sum("edits"))],
     ["Downloads", fmt(downloads)],
-    ["Conversion", conversion.toFixed(1) + "%"],
   ];
-  const breakdown = (category: string) =>
-    r.dimensions
-      .filter((i) => i.category === category)
-      .map((i) => ({
-        ...i,
-        label: category === "Countries" ? country(i.label) : i.label,
-      }));
   return (
     <>
       <header>
@@ -248,16 +237,16 @@ export default function Dashboard({
             </div>
           )}
           <div className="gk-grid">
-            {(overview || tab === "Visitors" || tab === "Downloads") && (
+            {(overview || tab === "Traffic" || tab === "Downloads") && (
               <Trend key={r.days} r={r} />
             )}
             {overview && (
               <>
                 <Bars
-                  title="Visits by stage"
+                  title="Activity"
                   items={[
                     ...stages,
-                    { label: "Started a download", value: r.converted },
+                    { label: "Started a download", value: downloads },
                   ]}
                 />
                 <Bars
@@ -269,17 +258,11 @@ export default function Dashboard({
                 />
               </>
             )}
-            {tab === "Visitors" && (
+            {tab === "Traffic" && (
               <>
-                {["Devices", "Sources", "Countries"].map((k) => (
-                  <Bars key={k} title={k} items={breakdown(k)} />
-                ))}
                 <Bars
-                  title="Activity"
-                  items={[
-                    { label: "Visits", value: r.visits },
-                    { label: "Page views", value: r.views },
-                  ]}
+                  title="Page views by section"
+                  items={stages.slice(0, 3)}
                 />
               </>
             )}
@@ -338,7 +321,7 @@ export default function Dashboard({
                         {[
                           "Template",
                           "Opens",
-                          "Edited",
+                          "Edit starts",
                           "PNG",
                           "JPEG",
                           "Downloads",
@@ -392,13 +375,12 @@ export default function Dashboard({
                 </p>
                 <p>
                   Access is limited to the designated Supabase account. Reports
-                  use UTC days. Events expire after 90 days at the next daily
-                  cleanup.
+                  use UTC days. Daily totals expire after 90 days at the next
+                  daily cleanup.
                 </p>
                 <p>
-                  Visits are browser tab sessions. Screens are grouped by width.
-                  Countries come from Vercel when available. Missing referrals
-                  count as direct traffic.
+                  Daily totals use no tracking cookies or visitor IDs. Repeat
+                  views count separately.
                 </p>
                 <a href="/privacy#analytics">Privacy settings</a>
               </section>
@@ -406,10 +388,9 @@ export default function Dashboard({
           </div>
           <footer>
             Updated {new Date(r.updated).toLocaleTimeString("en-GB")} ·
-            Refreshes every minute. Only consenting visits count. Stages overlap
-            and can be skipped. Edited cards count once per template per visit.
-            Conversion is the share of visits with a PNG or JPEG request.
-            Downloads exclude retries and do not confirm a file was saved.
+            Refreshes every minute. Only opted-in activity counts. Edit starts
+            count the first change per editor opening. Downloads exclude retries
+            and do not confirm a file was saved.
           </footer>
         </div>
       </div>

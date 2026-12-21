@@ -1,7 +1,6 @@
-import { referral, type EventName } from "./events";
+import { type EventName } from "./events";
 export const enabled = process.env.NEXT_PUBLIC_GREETKIT_ANALYTICS === "true";
-const preference = "gk-analytics",
-  idKey = "gk-visit";
+const preference = "gk-analytics";
 export function choice() {
   try {
     if (
@@ -19,11 +18,6 @@ export function choice() {
 export function choose(allow: boolean) {
   try {
     localStorage.setItem(preference, allow ? "yes" : "no");
-    try {
-      sessionStorage.removeItem(idKey);
-    } catch {
-      /* storage may be blocked */
-    }
     window.dispatchEvent(new Event("gk-choice"));
   } catch {
     return false;
@@ -33,14 +27,9 @@ export function choose(allow: boolean) {
 export function track(kind: EventName, design?: string) {
   if (choice() !== "yes") return;
   try {
-    const visit = sessionStorage.getItem(idKey) ?? crypto.randomUUID();
-    sessionStorage.setItem(idKey, visit);
-    const device =
-      innerWidth <= 760 ? "Phone" : innerWidth <= 1024 ? "Tablet" : "Desktop";
-    const source = referral(document.referrer, location.origin);
     void fetch("/api/analytics", {
       method: "POST",
-      body: JSON.stringify({ kind, design, visit, device, source }),
+      body: JSON.stringify({ kind, design }),
       headers: { "Content-Type": "application/json" },
       credentials: "omit",
       referrerPolicy: "origin",

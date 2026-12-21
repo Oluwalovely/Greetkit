@@ -10,7 +10,10 @@ export const metadata = pageMetadata(
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout title="Privacy Policy">
+    <LegalLayout
+      title="Privacy Policy"
+      updated={{ date: "2026-12-21", label: "21 December 2026" }}
+    >
       <p>
         GreetKit is a free personal project based in Nigeria. You don’t need an
         account or payment details to make a card.
@@ -59,27 +62,40 @@ export default function PrivacyPage() {
       <section id="analytics">
         <h2>Optional analytics</h2>
         <p>
-          When analytics are available, we ask for your consent before measuring
-          visits. You can decline and use every card feature. Change your choice
-          at the top of this page. We respect Do Not Track and Global Privacy
-          Control signals. If tracking is blocked or unavailable, no choice is
-          needed.
+          We use optional, cookieless analytics with your consent to improve
+          templates and find problems with the editor. Declining has no effect
+          on making or downloading cards. If available, use the controls on this
+          page to change your choice at any time. We honour Do Not Track and
+          Global Privacy Control. If we can’t read your choice, analytics stay
+          off.
         </p>
         <p>
-          With permission, the app measures visits to the homepage, gallery and
-          editors, template choices, whether editing started, download requests,
-          retries and error types. It groups activity by screen size, country
-          supplied by our host and broad referral source. It never includes your
-          searches, messages, contact fields, logos or finished images in these
-          events.
+          Your browser stores a yes or no preference in local storage. With
+          permission, GreetKit sends an action type and, where relevant, the
+          public template ID. We count homepage, gallery and editor views,
+          editing starts, PNG and JPEG download requests, retries and types of
+          errors. We don’t send your searches, text, logos, contact details or
+          finished cards in analytics.
         </p>
         <p>
-          Your browser remembers your choice locally. A random identifier in
-          session storage groups events within a tab. Turning analytics off
-          stops new events. Supabase stores event records for up to 90 days plus
-          the daily cleanup interval. GreetKit’s private dashboard shows totals
-          and trends. Our analytics records exclude IP addresses and full
-          referring URLs.
+          We add each action to a daily total in Supabase. These counters
+          contain no cookies, visitor IDs, IP addresses, device details,
+          countries or referral sources. They can’t tell us how many different
+          people visited. The private dashboard shows totals for up to 90 UTC
+          days. Older totals are removed at the next daily cleanup.
+        </p>
+        <p>
+          Turning analytics off stops future reporting. We can’t separate your
+          contribution from a total. Earlier opt-in records with a random tab
+          ID, time, device group, country and referral category expire after 90
+          days at the next daily cleanup.
+        </p>
+        <p>
+          Our providers may process requests outside Nigeria. Vercel receives
+          technical request details as described above. Supabase hosts the
+          counters in London and handles private administrator sign-in. A
+          separate, short-lived cookie keeps the administrator signed in and is
+          never used for visitor analytics.
         </p>
       </section>
       <section>

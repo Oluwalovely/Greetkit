@@ -14,14 +14,11 @@ export type Report = {
   days: number;
   updated: string;
   enabled: boolean;
-  visits: number;
-  converted: number;
   views: number;
   catalogue: { id: string; name: string; occasion: string }[];
   designs: Activity[];
   stages: Count[];
-  dimensions: (Count & { category: string })[];
-  trend: { day: string; visits: number; downloads: number }[];
+  trend: { day: string; views: number; downloads: number }[];
 };
 export function summarize(r: Report) {
   const rows = r.catalogue
@@ -47,7 +44,15 @@ export function summarize(r: Report) {
         a.name.localeCompare(b.name),
     );
   const sum = (
-    key: "png" | "jpeg" | "retries" | "opens" | "render" | "preview" | "failed",
+    key:
+      | "edits"
+      | "png"
+      | "jpeg"
+      | "retries"
+      | "opens"
+      | "render"
+      | "preview"
+      | "failed",
   ) => rows.reduce((s, row) => s + row[key], 0);
   const occasions = Array.from(
     new Set(rows.map((t) => t.occasion)),
@@ -63,11 +68,10 @@ export function summarize(r: Report) {
     sum,
     occasions,
     downloads: sum("png") + sum("jpeg"),
-    conversion: r.visits ? (100 * r.converted) / r.visits : 0,
   };
 }
 export function csv(r: Report) {
-  const { rows, conversion, downloads, occasions } = summarize(r);
+  const { rows, sum, downloads, occasions } = summarize(r);
   const cell = (v: string | number) =>
     '"' +
     String(v)
@@ -76,17 +80,17 @@ export function csv(r: Report) {
     '"';
   return [
     ["Period (UTC)", r.trend[0]?.day, r.trend.at(-1)?.day],
-    ["Visits", "Page views", "Downloads", "Converted visits", "Conversion (%)"],
-    [r.visits, r.views, downloads, r.converted, conversion.toFixed(2)],
+    ["Page views", "Editor opens", "Edit starts", "Downloads"],
+    [r.views, sum("opens"), sum("edits"), downloads],
     [],
-    ["Date", "Visits", "Downloads"],
-    ...r.trend.map((d) => [d.day, d.visits, d.downloads]),
+    ["Date", "Page views", "Downloads"],
+    ...r.trend.map((d) => [d.day, d.views, d.downloads]),
     [],
     [
       "Template",
       "Occasion",
       "Opens",
-      "Edited visits",
+      "Edit starts",
       "PNG",
       "JPEG",
       "Retries",
@@ -108,9 +112,8 @@ export function csv(r: Report) {
     ]),
     [],
     ["Breakdown", "Label", "Count"],
-    ...r.dimensions.map((d) => [d.category, d.label, d.value]),
     ...occasions.map((d) => ["Occasion downloads", d.label, d.value]),
-    ...r.stages.map((d) => ["Visits", d.label, d.value]),
+    ...r.stages.map((d) => ["Activity", d.label, d.value]),
   ]
     .map((row) => row.map((v) => cell(v ?? "")).join(","))
     .join("\r\n");

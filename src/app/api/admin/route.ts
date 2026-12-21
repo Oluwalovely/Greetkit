@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
       !user.email_confirmed_at
     )
       return reply(401);
-    const result = await settings.db.rpc("gk_report", { p_days: days });
+    const result = await settings.db.rpc("gk_totals", { p_days: days });
     if (result.error || !result.data) return reply(502);
     return reply(200, {
       ...result.data,

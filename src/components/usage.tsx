@@ -4,11 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { choice, choose, track } from "@/lib/analytics/client";
 
-export function Usage() {
+export function Usage({ designs }: { designs: string[] }) {
   const path = usePathname();
   const last = useRef("");
   const [status, setStatus] = useState("");
   useEffect(() => {
+    try {
+      sessionStorage.removeItem("gk-visit");
+    } catch {
+      /* Legacy storage may be unavailable. */
+    }
     const sync = () => {
       const current = choice();
       setStatus(current);
@@ -20,7 +25,8 @@ export function Usage() {
       last.current = path;
       if (path === "/") track("home");
       else if (path === "/templates") track("gallery");
-      else if (path.startsWith("/editor/")) track("editor", path.slice(8));
+      else if (path.startsWith("/editor/") && designs.includes(path.slice(8)))
+        track("editor", path.slice(8));
     };
     sync();
     window.addEventListener("storage", sync);
@@ -29,7 +35,7 @@ export function Usage() {
       window.removeEventListener("storage", sync);
       window.removeEventListener("gk-choice", sync);
     };
-  }, [path]);
+  }, [path, designs]);
   if (
     !status ||
     status === "blocked" ||
@@ -47,8 +53,8 @@ export function Usage() {
           {status === "yes" ? " are on" : status === "no" ? " are off" : ""}
         </strong>
         <br />
-        Help improve GreetKit by sharing how you use templates and downloads.
-        Your card content stays private.{" "}
+        May we count page views, template use, downloads and errors to improve
+        GreetKit? No tracking cookies, visitor IDs or card content.{" "}
         {path !== "/privacy" && <Link href="/privacy">Privacy settings</Link>}
       </p>
       {status !== "no" && (
