@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { useStore } from "zustand";
@@ -21,7 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { templates } from "@/data/templates";
 import type { CardDraft, CardTemplate } from "@/lib/templates/schema";
 import { createEditorStore, type EditorStore } from "@/lib/editor/store";
 import { clearDrafts, loadDraft, saveDraft } from "@/lib/editor/drafts";
@@ -36,7 +36,14 @@ import {
   type ControlTab,
 } from "./editor-controls";
 
-export function Editor({ template }: { template: CardTemplate }) {
+type EditorProps = {
+  template: CardTemplate;
+  alternatives: Pick<CardTemplate, "id" | "name">[];
+};
+
+export function Editor({ template, alternatives }: EditorProps) {
+  // Fetch the artwork while the browser restores the draft and loads Fabric.
+  preload(template.background.src, { as: "image", fetchPriority: "high" });
   const [session, setSession] = useState<{
     store: EditorStore;
     warning: string;
@@ -68,15 +75,16 @@ export function Editor({ template }: { template: CardTemplate }) {
         id="main-content"
         tabIndex={-1}
         className="page-loading"
-        role="status"
+        aria-busy="true"
       >
         <span className="spinner" />
-        Opening your workspace…
+        <span role="status">Opening your workspace…</span>
       </main>
     );
   return (
     <EditorSession
       template={template}
+      alternatives={alternatives}
       store={session.store}
       initialWarning={session.warning}
     />
@@ -85,10 +93,10 @@ export function Editor({ template }: { template: CardTemplate }) {
 
 function EditorSession({
   template,
+  alternatives,
   store,
   initialWarning,
-}: {
-  template: CardTemplate;
+}: EditorProps & {
   store: EditorStore;
   initialWarning: string;
 }) {
@@ -342,12 +350,7 @@ function EditorSession({
           </Link>
           <p className="sidebar-caption">Choose your design</p>
           <div className="editor-template-list">
-            {[
-              template,
-              ...templates
-                .filter((item) => item.id !== template.id)
-                .slice(0, 5),
-            ].map((item) => (
+            {[template, ...alternatives].map((item) => (
               <Link
                 key={item.id}
                 prefetch={false}

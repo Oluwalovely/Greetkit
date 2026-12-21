@@ -316,9 +316,13 @@ test("non-square uploaded logos keep their proportions in the exported scene", a
   expect(bounds.width / bounds.height).toBeCloseTo(3, 1);
 });
 
-test("business FAQ, licence and terms agree on commercial use", async ({ page }) => {
+test("business FAQ, licence and terms agree on commercial use", async ({
+  page,
+}) => {
   await page.goto("/");
-  const faq = page.locator("#faq details").filter({ hasText: "for my business?" });
+  const faq = page
+    .locator("#faq details")
+    .filter({ hasText: "for my business?" });
   await faq.locator("summary").click();
   await expect(faq).toContainText("Yes. You can");
   await expect(faq).toContainText("paying clients");
@@ -337,4 +341,40 @@ test("business FAQ, licence and terms agree on commercial use", async ({ page })
     .getByRole("link", { name: "Commercial Usage Licence" })
     .click();
   await expect(page).toHaveURL(/\/licence$/);
+});
+
+test("shared gallery links handle repeated filters and apostrophes", async ({
+  page,
+}) => {
+  await page.goto(
+    "/templates?category=christmas&category=new-year&q=emerald&q=other",
+  );
+  const search = page.getByRole("searchbox");
+  await expect(search).toHaveValue("emerald");
+  await expect(page.locator(".template-card")).toHaveCount(1);
+  await expect(page.locator(".template-card")).toContainText(
+    "Emerald Christmas",
+  );
+  await page.getByRole("button", { name: /All templates/ }).click();
+  await search.fill("Season's   Greetings");
+  await expect(page.locator(".template-card").first()).toBeVisible();
+  await expect(page.locator(".template-card").first()).toContainText(
+    "Season\u2019s Greetings",
+  );
+});
+
+test("public routes send browser security headers", async ({ request }) => {
+  for (const route of ["/", "/templates", "/editor/emerald-christmas"]) {
+    const response = await request.get(route);
+    expect(response.ok()).toBe(true);
+    const headers = response.headers();
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+    expect(headers["content-security-policy"]).toContain(
+      "frame-ancestors 'self'",
+    );
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["permissions-policy"]).toContain("microphone=()");
+    expect(headers["x-powered-by"]).toBeUndefined();
+  }
 });

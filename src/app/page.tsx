@@ -50,6 +50,7 @@ export default function Home() {
           </div>
           <div
             className="hero-cards"
+            role="group"
             aria-label={`Explore featured designs from our ${templates.length}-template library`}
           >
             {templates.slice(0, 3).map((template, index) => (
@@ -65,8 +66,9 @@ export default function Home() {
                   alt={`${template.name} business greeting card`}
                   width={1080}
                   height={1080}
-                  sizes="(max-width: 760px) 55vw, 25vw"
-                  priority
+                  sizes="(max-width: 760px) min(280px, calc(53vw - 21px)), min(320px, 27vw)"
+                  loading="eager"
+                  fetchPriority={index === 1 ? "high" : "auto"}
                 />
               </Link>
             ))}

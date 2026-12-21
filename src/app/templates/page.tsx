@@ -12,15 +12,22 @@ export const metadata = pageMetadata(
   "Browse 30 original greeting cards for Christmas, New Year, seasonal wishes, customer appreciation and a happy new month. Personalise a design with your business branding and download it free.",
   "/templates",
 );
-type Query = Promise<{ category?: string; q?: string }>;
+type Query = Promise<{ category?: string | string[]; q?: string | string[] }>;
+
+// Match URLSearchParams.get() when a shared link repeats a filter.
+function first(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
 async function Gallery({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
-  const category = parseCategory(query.category);
+  const category = parseCategory(first(query.category));
+  const search = first(query.q) ?? "";
   return (
     <TemplateGallery
-      key={`${category}:${query.q ?? ""}`}
+      key={`${category}:${search}`}
       initialCategory={category}
-      initialQuery={query.q ?? ""}
+      initialQuery={search}
       items={templates.map((template) => ({
         id: template.id,
         name: template.name,

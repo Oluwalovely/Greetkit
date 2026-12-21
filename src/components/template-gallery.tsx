@@ -22,7 +22,11 @@ const filterLabels = [
   })),
 ] as const;
 const normalise = (value: string) =>
-  value.toLocaleLowerCase().replaceAll("-", " ").trim();
+  value
+    .toLowerCase()
+    .replace(/['\u2019]/g, "")
+    .replace(/[-\s]+/g, " ")
+    .trim();
 
 /** Server-rendered cards are passed through this small filtering island. Neither
  * Fabric nor the full template JSON/Zod registry is shipped with the gallery. */
@@ -60,12 +64,13 @@ export function TemplateGallery({
     if (replace) window.history.replaceState(null, "", url);
     else window.history.pushState(null, "", url);
   }
+  const search = normalise(query);
   const filtered = items.filter(
     (item) =>
       (category === "all" || item.category === category) &&
       normalise(
         `${item.name} ${item.category} ${categoryName(item.category)}`,
-      ).includes(normalise(query)),
+      ).includes(search),
   );
   return (
     <main id="main-content" tabIndex={-1} className="gallery-layout">

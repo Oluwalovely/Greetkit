@@ -28,5 +28,11 @@ export default async function EditorPage({
   const { templateId } = await params;
   const template = getTemplate(templateId);
   if (!template) notFound();
-  return <Editor key={template.id} template={template} />;
+  const alternatives = templates
+    .filter(({ id }) => id !== template.id)
+    .slice(0, 5)
+    .map(({ id, name }) => ({ id, name }));
+  return (
+    <Editor key={template.id} template={template} alternatives={alternatives} />
+  );
 }
