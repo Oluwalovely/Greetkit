@@ -21,6 +21,7 @@ import {
   Undo2,
   X,
 } from "lucide-react";
+import { track } from "@/lib/analytics/client";
 import { Brand } from "@/components/brand";
 import type { CardDraft, CardTemplate } from "@/lib/templates/schema";
 import { createEditorStore, type EditorStore } from "@/lib/editor/store";
@@ -184,8 +185,15 @@ function EditorSession({
         );
     });
     writer.current = queue;
+    let edited = false;
     const unsubscribe = store.subscribe((state, previous) => {
-      if (state.draft !== previous.draft) queue.schedule(state.draft);
+      if (state.draft !== previous.draft) {
+        queue.schedule(state.draft);
+        if (!edited) {
+          edited = true;
+          track("edit", template.id);
+        }
+      }
     });
     const flush = () => {
       void queue.flush();
@@ -202,7 +210,7 @@ function EditorSession({
       document.removeEventListener("visibilitychange", onVisibility);
       flush();
     };
-  }, [store]);
+  }, [store, template.id]);
 
   async function clearSavedDrafts() {
     if (
@@ -276,10 +284,12 @@ function EditorSession({
         document.body.append(anchor);
         anchor.click();
         anchor.remove();
+        track(format, template.id);
         setDownload({ url, filename, format });
         exportDialog.current?.close();
       }
     } catch (cause) {
+      track(isPreview ? "preview_error" : "export_error", template.id);
       setWarning(
         cause instanceof Error
           ? cause.message
@@ -616,7 +626,11 @@ function EditorSession({
               share.
             </p>
             <div className="download-notice-actions">
-              <a href={download.url} download={download.filename}>
+              <a
+                href={download.url}
+                download={download.filename}
+                onClick={() => track("retry", template.id)}
+              >
                 Download again
               </a>
               <a href={download.url} target="_blank" rel="noreferrer">

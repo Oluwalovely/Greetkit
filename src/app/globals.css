@@ -2467,3 +2467,24 @@ p {
     min-height: 44px;
   }
 }
+
+.usage-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 14px;
+  font-size: 13px;
+}
+.usage-choice p {
+  flex: 1 1 400px;
+  color: var(--muted);
+}
+.usage-choice strong {
+  color: var(--ink);
+}
+.usage-choice a {
+  text-decoration: underline;
+  color: var(--primary-dark);
+}

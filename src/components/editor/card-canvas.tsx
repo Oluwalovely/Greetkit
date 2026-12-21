@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics/client";
 import { useEffect, useRef, useState } from "react";
 import type { CardTemplate } from "@/lib/templates/schema";
 import type { CardEngine, CanvasIssue } from "@/lib/editor/engine";
@@ -71,7 +72,10 @@ export function CardCanvas({ template, store, onReady, onIssues }: Props) {
         unsubscribe = store.subscribe((state, previous) => {
           if (state.draft !== previous.draft)
             void engine!.render(state.draft).catch((cause: unknown) => {
-              if (!cancelled) onReady(null);
+              if (!cancelled) {
+                track("render_error", template.id);
+                onReady(null);
+              }
               if (!cancelled)
                 setError(
                   cause instanceof Error
@@ -86,6 +90,7 @@ export function CardCanvas({ template, store, onReady, onIssues }: Props) {
         setLoading(false);
       } catch (cause) {
         if (!cancelled) {
+          track("render_error", template.id);
           setError(
             cause instanceof Error
               ? cause.message

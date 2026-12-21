@@ -5,6 +5,8 @@ import "@fontsource/inter/latin-600.css";
 import "@fontsource/plus-jakarta-sans/latin-600.css";
 import "@fontsource/plus-jakarta-sans/latin-700.css";
 import { SITE_DESCRIPTION, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
+import { Suspense } from "react";
+import { Usage } from "@/components/usage";
 import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -50,6 +52,11 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
+        {process.env.NEXT_PUBLIC_GREETKIT_ANALYTICS === "true" && (
+          <Suspense fallback={null}>
+            <Usage />
+          </Suspense>
+        )}
         {children}
       </body>
     </html>
