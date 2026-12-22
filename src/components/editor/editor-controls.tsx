@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import type { CanvasIssue } from "@/lib/editor/engine";
 import { useRef, useState } from "react";
 import { useStore } from "zustand";
 import {
@@ -12,6 +14,8 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { characterLimit, characters, limitTextInput } from "@/lib/editor/text-limits";
+import { GREETING_WORD_LIMIT, greetingWordCount } from "@/lib/editor/greeting";
 import { labelFor } from "@/lib/editor/labels";
 import { readLogo } from "@/lib/editor/logo";
 import type { EditorStore } from "@/lib/editor/store";
@@ -174,10 +178,12 @@ export function TextStyleControls({
 export function EditorControls({
   store,
   tab,
+  issues,
   onClearDrafts,
 }: {
   store: EditorStore;
   tab: ControlTab;
+  issues: CanvasIssue[];
   onClearDrafts: () => void;
 }) {
   const draft = useStore(store, (state) => state.draft);
@@ -199,47 +205,91 @@ export function EditorControls({
             <h2>Make it personal</h2>
             <p>A few words can make a lasting impression.</p>
           </div>
-          {textElements.map((element) => (
-            <label
-              className={`field ${selectedId === element.id ? "selected-field" : ""}`}
-              key={element.id}
-            >
-              <span>{labelFor(element.id)}</span>
-              {element.id === "greeting-title" ||
-              element.id === "greeting-message" ? (
-                <textarea
-                  rows={element.id === "greeting-message" ? 4 : 2}
-                  value={element.text}
-                  maxLength={5000}
-                  onFocus={() => choose(element.id)}
-                  onChange={(event) =>
-                    store
-                      .getState()
-                      .update(
-                        element.id,
-                        { text: event.target.value },
-                        `text:${element.id}`,
-                      )
-                  }
-                />
-              ) : (
-                <input
-                  value={element.text}
-                  maxLength={5000}
-                  onFocus={() => choose(element.id)}
-                  onChange={(event) =>
-                    store
-                      .getState()
-                      .update(
-                        element.id,
-                        { text: event.target.value },
-                        `text:${element.id}`,
-                      )
-                  }
-                />
-              )}
-            </label>
-          ))}
+          {textElements.map((element) => {
+            const issue = issues.find((item) => item.id === element.id);
+            const greeting = element.id.startsWith("greeting-");
+            const isMessage = element.id === "greeting-message";
+            const words = isMessage ? greetingWordCount(element.text) : 0;
+            const length = characters(element.text).length;
+            const limit = characterLimit(element.id);
+            const countId = isMessage ? "greeting-character-count" : element.id + "-count";
+            const nearLimit = limit && length >= limit - 10;
+            const field = {
+              "aria-label": labelFor(element.id),
+              "aria-invalid": Boolean(issue),
+              "aria-describedby": [
+                issue && element.id + "-error",
+                words === GREETING_WORD_LIMIT && "word-limit-hint",
+                isMessage && "greeting-word-count",
+                countId,
+              ].filter(Boolean).join(" ") || undefined,
+              value: element.text,
+              maxLength: 5000,
+              onFocus: () => choose(element.id),
+              onBlur: () => {
+                if (element.id === "business-name" && element.text !== element.text.trim()) {
+                  store.getState().update(element.id, { text: element.text.trim() }, "text:" + element.id);
+                }
+              },
+              onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                limitTextInput(element.id, event.currentTarget, element.text);
+                store.getState().update(
+                  element.id,
+                  { text: event.target.value },
+                  "text:" + element.id,
+                );
+              },
+            };
+            return (
+              <label
+                className={selectedId === element.id ? "field selected-field" : "field"}
+                key={element.id}
+              >
+                <span className="field-heading">
+                  {labelFor(element.id)}
+                  {(greeting || limit) && (
+                    <small className="field-counts">
+                      {isMessage && (
+                        <span
+                          id="greeting-word-count"
+                          className={words > GREETING_WORD_LIMIT ? "invalid-count" : ""}
+                        >
+                          {words}/{GREETING_WORD_LIMIT} words
+                        </span>
+                      )}
+                      <span
+                        id={countId}
+                        className={
+                          issue && words <= GREETING_WORD_LIMIT
+                            ? "invalid-count"
+                            : nearLimit ? "near-limit" : ""
+                        }
+                      >
+                        {limit
+                          ? `${length}/${limit} characters`
+                          : `${length} ${length === 1 ? "character" : "characters"}`}
+                      </span>
+                    </small>
+                  )}
+                </span>
+                {words === GREETING_WORD_LIMIT && (
+                  <span id="word-limit-hint" role="status">
+                    Word limit reached. Remove a word to add another.
+                  </span>
+                )}
+                {issue && (
+                  <span id={element.id + "-error"} className="field-error">
+                    {issue.message}
+                  </span>
+                )}
+                {greeting ? (
+                  <textarea {...field} rows={isMessage ? 4 : 2} />
+                ) : (
+                  <input {...field} />
+                )}
+              </label>
+            );
+          })}
           <p className="control-hint">
             Tip: double-click text on the card to edit it directly.
           </p>
@@ -374,7 +424,18 @@ export function EditorControls({
             disabled={uploading}
             onClick={() => fileInput.current?.click()}
           >
-            <ImagePlus size={32} />
+            {logo?.src ? (
+              <Image
+                className="logo-thumbnail"
+                unoptimized
+                src={logo.src}
+                alt="Your uploaded business logo"
+                width={100}
+                height={80}
+              />
+            ) : (
+              <ImagePlus size={32} />
+            )}
             <strong>
               {uploading
                 ? "Reading your logo…"
@@ -388,6 +449,9 @@ export function EditorControls({
               Choose image
             </span>
           </button>
+          <p role="status" className="logo-status">
+            {logo?.src && !uploading && "Logo added to your card. Choosing another image replaces it."}
+          </p>
           {logoError && (
             <p role="alert" className="error-message">
               {logoError}
@@ -408,8 +472,8 @@ export function EditorControls({
             </button>
           )}
           <p className="control-hint">
-            Your image stays on this device. Drag its corners to resize; its
-            proportions are preserved.
+            Your image stays on this device. Drag a corner to resize it while
+            keeping its proportions.
           </p>
         </>
       )}

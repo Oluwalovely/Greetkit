@@ -26,6 +26,7 @@ import { Brand } from "@/components/brand";
 import type { CardDraft, CardTemplate } from "@/lib/templates/schema";
 import { createEditorStore, type EditorStore } from "@/lib/editor/store";
 import { clearDrafts, loadDraft, saveDraft } from "@/lib/editor/drafts";
+import { prepareSwitch, takeSwitch } from "@/lib/editor/template-switch";
 import { DraftWriter } from "@/lib/editor/draft-writer";
 import { previewSource } from "@/lib/templates/preview";
 import type { CardEngine, CanvasIssue } from "@/lib/editor/engine";
@@ -48,7 +49,12 @@ export function Editor({ template, alternatives }: EditorProps) {
   const [session, setSession] = useState<{
     store: EditorStore;
     warning: string;
+    incoming?: CardDraft;
   }>();
+  const switchDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (session?.incoming) switchDialog.current?.showModal();
+  }, [session]);
   useEffect(() => {
     let cancelled = false;
     async function restore() {
@@ -62,8 +68,17 @@ export function Editor({ template, alternatives }: EditorProps) {
             ? cause.message
             : "Your draft could not be restored. A fresh card has been opened.";
       }
-      if (!cancelled)
-        setSession({ store: createEditorStore(template, initial), warning });
+      if (cancelled) return;
+      const store = createEditorStore(template, initial);
+      const transfer = takeSwitch(store.getState().draft, template);
+      if (transfer && !transfer.conflict) {
+        store.getState().commit(transfer.draft);
+      }
+      setSession({
+        store,
+        warning,
+        incoming: transfer?.conflict ? transfer.draft : undefined,
+      });
     }
     void restore();
     return () => {
@@ -83,12 +98,52 @@ export function Editor({ template, alternatives }: EditorProps) {
       </main>
     );
   return (
-    <EditorSession
-      template={template}
-      alternatives={alternatives}
-      store={session.store}
-      initialWarning={session.warning}
-    />
+    <>
+      <EditorSession
+        template={template}
+        alternatives={alternatives}
+        store={session.store}
+        initialWarning={session.warning}
+      />
+      {session.incoming && (
+        <dialog
+          ref={switchDialog}
+          className="export-dialog switch-dialog"
+          aria-labelledby="switch-title"
+          aria-describedby="switch-description"
+          onClose={() => setSession({ ...session, incoming: undefined })}
+        >
+          <div className="dialog-heading">
+            <h2 id="switch-title">Which details should we use?</h2>
+            <button
+              className="icon-button"
+              aria-label="Close and keep saved draft"
+              onClick={() => switchDialog.current?.close()}
+            >
+              <X size={21} />
+            </button>
+          </div>
+          <p id="switch-description">
+            You have a saved draft for {template.name}. You can keep it or
+            update it with the text and logo from your previous card.
+          </p>
+          <div className="switch-actions">
+            <button className="button" onClick={() => switchDialog.current?.close()}>
+              Keep saved draft
+            </button>
+            <button
+              className="button primary"
+              onClick={() => {
+                if (session.incoming) session.store.getState().commit(session.incoming);
+                switchDialog.current?.close();
+              }}
+            >
+              Use previous details
+            </button>
+          </div>
+        </dialog>
+      )}
+    </>
   );
 }
 
@@ -121,7 +176,23 @@ function EditorSession({
   const previewTrigger = useRef<HTMLElement | null>(null);
   const previewScroll = useRef({ x: 0, y: 0 });
   const writer = useRef<DraftWriter | null>(null);
+  const initializedStore = useRef<EditorStore | null>(null);
   const urls = useRef<{ preview?: string; download?: string }>({});
+  const panel = useRef<HTMLDivElement>(null);
+  const defaultName = useStore(store, (state) => {
+    const name = state.draft.elements.find((item) => item.id === "business-name");
+    return name?.type === "text" && name.text.trim() === "YOUR BUSINESS";
+  });
+  function editBusinessName() {
+    exportDialog.current?.close();
+    setTab("content");
+    requestAnimationFrame(() => {
+      const input = panel.current?.querySelector<HTMLInputElement>('input[aria-label="Business name"]');
+      input?.focus({ preventScroll: true });
+      input?.select();
+      input?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+  }
   const past = useStore(store, (state) => state.past.length);
   const future = useStore(store, (state) => state.future.length);
   const onReady = useCallback((value: CardEngine | null) => {
@@ -185,6 +256,17 @@ function EditorSession({
         );
     });
     writer.current = queue;
+    // A template transfer is undoable and should survive a reload.
+    // Only the active subscription should own the initial save. React may
+    // clean up and replay this effect before the first write completes.
+    queueMicrotask(() => {
+      if (!active || initializedStore.current === store) return;
+      initializedStore.current = store;
+      if (store.getState().past.length) {
+        queue.schedule(store.getState().draft);
+        void queue.flush();
+      }
+    });
     let edited = false;
     const unsubscribe = store.subscribe((state, previous) => {
       if (state.draft !== previous.draft) {
@@ -211,6 +293,11 @@ function EditorSession({
       flush();
     };
   }, [store, template.id]);
+
+  function switchDesign(target?: string) {
+    void writer.current?.flush();
+    prepareSwitch(template, store.getState().draft, target);
+  }
 
   async function clearSavedDrafts() {
     if (
@@ -255,6 +342,14 @@ function EditorSession({
     };
   }, [store]);
 
+  useEffect(() => {
+    const dialog = previewDialog.current;
+    if (preview && dialog && !dialog.open) {
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+  }, [preview]);
+
   async function exportCard(isPreview = false, opener?: HTMLElement) {
     if (!engine.current) return;
     if (isPreview) {
@@ -275,7 +370,6 @@ function EditorSession({
       urls.current[kind] = url;
       if (isPreview) {
         setPreview(url);
-        previewDialog.current?.showModal();
       } else {
         const filename = `greetkit-${template.id}-1080x1080.${format === "jpeg" ? "jpg" : "png"}`;
         const anchor = document.createElement("a");
@@ -354,7 +448,11 @@ function EditorSession({
       )}
       <main id="main-content" tabIndex={-1} className="editor-layout">
         <aside className="design-sidebar">
-          <Link href="/templates" className="back-to-templates">
+          <Link
+            href="/templates"
+            className="back-to-templates"
+            onNavigate={() => switchDesign()}
+          >
             <ArrowLeft size={16} />
             Templates
           </Link>
@@ -363,6 +461,7 @@ function EditorSession({
             {[template, ...alternatives].map((item) => (
               <Link
                 key={item.id}
+                onNavigate={() => switchDesign(item.id)}
                 prefetch={false}
                 href={`/editor/${item.id}`}
                 aria-label={`Switch to ${item.name}`}
@@ -386,7 +485,11 @@ function EditorSession({
               </Link>
             ))}
           </div>
-          <Link className="button browse-button" href="/templates">
+          <Link
+            className="button browse-button"
+            href="/templates"
+            onNavigate={() => switchDesign()}
+          >
             <Layers size={16} />
             Browse all
           </Link>
@@ -533,11 +636,13 @@ function EditorSession({
             </div>
           </div>
           <div
+            ref={panel}
             id="editor-control-panel"
             role="tabpanel"
             aria-labelledby={`tab-${tab}`}
           >
             <EditorControls
+              issues={issues}
               store={store}
               tab={tab}
               onClearDrafts={() => void clearSavedDrafts()}
@@ -572,6 +677,26 @@ function EditorSession({
           </button>
         </div>
         <p>Download your card at its full 1080 × 1080 resolution.</p>
+        {defaultName && (
+          <div className="name-warning" role="alert">
+            <strong>Your card still says “YOUR BUSINESS”.</strong>
+            <p>Change it to your name or remove it before downloading.</p>
+            <div>
+              <button className="button" onClick={editBusinessName}>
+                Edit name
+              </button>
+              <button
+                className="button"
+                onClick={() => {
+                  store.getState().update("business-name", { text: "" });
+                  exportDialog.current?.querySelector("select")?.focus();
+                }}
+              >
+                Remove name
+              </button>
+            </div>
+          </div>
+        )}
         <label className="field">
           <span>Image format</span>
           <select
@@ -643,6 +768,7 @@ function EditorSession({
       <dialog
         ref={previewDialog}
         onClose={() => {
+          setPreview("");
           previewTrigger.current?.focus({ preventScroll: true });
           window.scrollTo({
             left: previewScroll.current.x,

@@ -5,6 +5,8 @@ import type {
   CardTemplate,
   TextElement,
 } from "@/lib/templates/schema";
+import { characterLimit, characters, limitTextInput } from "./text-limits";
+import { GREETING_WORD_LIMIT, greetingWordCount } from "./greeting";
 import { fitText } from "./text-fit";
 import { labelFor } from "./labels";
 
@@ -71,6 +73,20 @@ export class CardEngine {
           scaleY: target.scaleY,
           ...(target instanceof Textbox ? { width: target.width } : {}),
         });
+    });
+    this.canvas.on("text:editing:entered", ({ target }) => {
+      const id = this.ids.get(target);
+      if (!id) return;
+      const input = target.hiddenTextarea;
+      // Fabric creates a fresh textarea for each editing session. Limit its
+      // value before Fabric updates the textbox, history and selection.
+      input?.addEventListener("input", () => limitTextInput(id, input, target.text), true);
+    });
+    this.canvas.on("text:editing:exited", ({ target }) => {
+      const id = this.ids.get(target);
+      if (id === "business-name" && target.text !== target.text.trim()) {
+        callbacks.onEdit(id, { text: target.text.trim() }, "text:" + id);
+      }
     });
     this.canvas.on("text:changed", ({ target }) => {
       const id = this.ids.get(target);
@@ -247,10 +263,29 @@ export class CardEngine {
         let scaleX = element.scaleX;
         let scaleY = element.scaleY;
         if (element.type === "text") {
-          if (!this.styleText(object as Textbox, element))
+          const fits = this.styleText(object as Textbox, element);
+          const extra = element.id === "greeting-message"
+            ? greetingWordCount(element.text) - GREETING_WORD_LIMIT
+            : 0;
+          const limit = characterLimit(element.id);
+          if (limit && characters(element.text).length > limit)
             issues.push({
               id: element.id,
-              message: `${labelFor(element.id)} is too long. Shorten the text, enlarge its box, or reduce the minimum size.`,
+              message: `Shorten the ${labelFor(element.id).toLowerCase()} to ${limit} characters or fewer.`,
+            });
+          else if (extra > 0)
+            issues.push({
+              id: element.id,
+              message: `Remove ${extra} ${extra === 1 ? "word" : "words"} to meet the ${GREETING_WORD_LIMIT}-word limit.`,
+            });
+          else if (!fits)
+            issues.push({
+              id: element.id,
+              message: element.id === "greeting-message"
+                ? "Your message is too long for this design. Shorten it or enlarge the text box, even if you’re under 50 words."
+                : element.id === "business-name"
+                  ? "Your business name is too long for this design. Try a shorter name or adjust the font size."
+                  : `${labelFor(element.id)} is too long. Shorten the text, enlarge its box, or reduce the minimum size.`,
             });
         } else {
           const ratio = Math.min(

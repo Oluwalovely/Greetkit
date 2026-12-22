@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { leaveGallery } from "@/lib/editor/template-switch";
 import { ArrowRight, Grid2X2, Search, Sparkles, TreePine } from "lucide-react";
 
 export interface GalleryItem {
@@ -48,7 +49,10 @@ export function TemplateGallery({
       setQuery(params.get("q") ?? "");
     };
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    return () => {
+      leaveGallery();
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
   function filter(
     nextCategory: GalleryCategory,

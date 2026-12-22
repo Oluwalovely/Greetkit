@@ -246,7 +246,7 @@ test("canvas selection, styles, transforms, overflow protection and reset work t
   await page.getByRole("tab", { name: "Content", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Greeting title" })
-    .fill("A".repeat(300));
+    .fill("One\nTwo\nThree\nFour\nFive\nSix");
   await expect(page.locator(".canvas-issues")).toContainText("too long");
   await page
     .getByRole("textbox", { name: "Greeting title" })

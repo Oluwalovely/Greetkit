@@ -66,3 +66,28 @@ test("direct canvas text editing and drag/resize gestures update the controls", 
   ).toBeGreaterThan(700);
   await expect(page.locator(".canvas-issues")).toHaveCount(0);
 });
+
+test("direct canvas edits respect the 50-word message limit", async ({ page }) => {
+  await page.goto("/editor/emerald-christmas");
+  const preview = page.getByRole("button", { name: "Preview", exact: true });
+  await expect(preview).toBeEnabled();
+  const canvas = page.locator(".upper-canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Canvas is missing");
+  await canvas.dblclick({
+    position: { x: box.width / 2, y: (box.height * 675) / 1080 },
+  });
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.insertText(Array(51).fill("a").join(" "));
+  const message = page.getByRole("textbox", { name: "Greeting message", exact: true });
+  await expect(message).toHaveValue(Array(50).fill("a").join(" "));
+  await page.keyboard.insertText(" extra");
+  await expect(message).toHaveValue(Array(50).fill("a").join(" "));
+  await expect(page.locator("#greeting-word-count")).toHaveText("50/50 words");
+  await expect(preview).toBeEnabled();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.insertText("Thank you");
+  await expect(page.locator("#greeting-word-count")).toHaveText("2/50 words");
+  await expect(preview).toBeEnabled();
+});

@@ -30,6 +30,16 @@ test("preview supports pinch, pan, reset and keyboard zoom without changing the 
     name: "Zoomable card preview",
     exact: true,
   });
+  const dialog = page.locator(".preview-dialog[open]");
+  await expect(dialog).toBeVisible();
+  const offset = await dialog.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return Math.max(
+      Math.abs(rect.left + rect.right - innerWidth),
+      Math.abs(rect.top + rect.bottom - innerHeight),
+    );
+  });
+  expect(offset).toBeLessThan(4);
   const level = page.getByLabel("Preview zoom level");
   await expect(level).toHaveText("100%");
   if (info.project.name !== "desktop") {
